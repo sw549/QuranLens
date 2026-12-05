@@ -22,7 +22,7 @@ Tip: in the Anthropic Console, under **Billing > Limits**, set a monthly spend l
 ## Part 2: Create the app on Expo
 
 1. Go to [expo.dev](https://expo.dev) and log in.
-2. Click **Create a project**. Name it `quranlens` (exactly this, lowercase) and click **Create**.
+2. Click **Create a project**. Name it `quran-lens` and click **Create**.
 3. On the project page, copy the **ID** (a long code like `1a2b3c4d-...`). Send it and your Expo **username** to Claude in the project thread. Neither is secret.
 
 Claude will then add the server address and project ID to the code. Wait for Claude to say it's ready before Part 3.
