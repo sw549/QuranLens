@@ -1,0 +1,63 @@
+import Anthropic from "@anthropic-ai/sdk";
+import { createReflection, ReflectError, MODEL, type ImageInput } from "../lib/reflect.js";
+
+// Roughly 3 MB of base64. The app sends a resized JPEG well under this.
+const MAX_BASE64_LENGTH = 4_000_000;
+const MEDIA_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8" },
+  });
+}
+
+/** Open this URL in a browser to check the server is running and the key is set. */
+export async function GET(): Promise<Response> {
+  return json({ ok: true, app: "QuranLens", model: MODEL, apiKeyConfigured: Boolean(process.env.ANTHROPIC_API_KEY) });
+}
+
+export async function POST(request: Request): Promise<Response> {
+  return handleReflect(request, () => new Anthropic());
+}
+
+export async function handleReflect(request: Request, makeClient: () => Anthropic): Promise<Response> {
+  if (!process.env.ANTHROPIC_API_KEY) {
+    return json({ error: "The server's API key is not set up yet." }, 500);
+  }
+
+  let body: { imageBase64?: unknown; mediaType?: unknown };
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "Invalid request." }, 400);
+  }
+
+  const base64 = typeof body.imageBase64 === "string" ? body.imageBase64.replace(/^data:[^,]+,/, "") : "";
+  const mediaType = typeof body.mediaType === "string" ? body.mediaType : "image/jpeg";
+  if (!base64 || !MEDIA_TYPES.has(mediaType)) return json({ error: "Please send a photo." }, 400);
+  if (base64.length > MAX_BASE64_LENGTH) return json({ error: "That photo is too large." }, 413);
+
+  try {
+    const result = await createReflection(makeClient(), { base64, mediaType: mediaType as ImageInput["mediaType"] });
+    return json(result);
+  } catch (err) {
+    if (err instanceof ReflectError) {
+      console.error(err.message);
+      return json({ error: err.userMessage }, err.status);
+    }
+    if (err instanceof Anthropic.AuthenticationError) {
+      console.error("Anthropic authentication failed", err.message);
+      return json({ error: "The server's API key isn't working. Check it in Vercel." }, 500);
+    }
+    if (err instanceof Anthropic.RateLimitError) {
+      return json({ error: "Too many requests right now. Please wait a moment and try again." }, 429);
+    }
+    if (err instanceof Anthropic.APIError) {
+      console.error("Anthropic API error", err.status, err.message);
+      return json({ error: "The AI service had a problem. Please try again." }, 502);
+    }
+    console.error(err);
+    return json({ error: "Something went wrong. Please try again." }, 500);
+  }
+}

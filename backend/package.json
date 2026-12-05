@@ -1,0 +1,20 @@
+{
+  "name": "quranlens-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build-quran-data": "node scripts/build-quran-data.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.17.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "quran-json": "3.1.2",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3"
+  }
+}
