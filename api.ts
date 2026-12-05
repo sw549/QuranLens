@@ -1,0 +1,27 @@
+import { API_URL } from "./config";
+import type { Reflection } from "./types";
+
+export async function requestReflection(imageBase64: string): Promise<Reflection> {
+  if (API_URL.includes("YOUR-VERCEL-PROJECT")) {
+    throw new Error("The app isn't connected to its server yet. Add the server address in config.ts.");
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 90_000);
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ imageBase64, mediaType: "image/jpeg" }),
+      signal: controller.signal,
+    });
+    const body = await res.json().catch(() => null);
+    if (!res.ok) throw new Error(body?.error ?? `The server replied with an error (${res.status}).`);
+    return body as Reflection;
+  } catch (e) {
+    if (e instanceof Error && e.name === "AbortError") throw new Error("That took too long. Please try again.");
+    if (e instanceof TypeError) throw new Error("Couldn't reach the server. Check your internet connection.");
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
+}
