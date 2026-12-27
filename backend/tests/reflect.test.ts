@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type Anthropic from "@anthropic-ai/sdk";
-import { lookupPassage } from "../lib/quran.js";
+import { assertQuranLoaded, lookupPassage } from "../lib/quran.js";
 import { handleReflect, GET } from "../api/reflect.js";
 
 process.env.ANTHROPIC_API_KEY = "test-key";
@@ -25,6 +25,16 @@ function fakeClient(outputs: unknown[]): { client: Anthropic; calls: any[] } {
 function req(body: unknown) {
   return new Request("http://localhost/api/reflect", { method: "POST", body: JSON.stringify(body) });
 }
+
+test("verse text loads whatever the working directory is", () => {
+  const cwd = process.cwd();
+  process.chdir("/");
+  try {
+    assertQuranLoaded();
+  } finally {
+    process.chdir(cwd);
+  }
+});
 
 test("lookupPassage returns verified text and rejects bad references", () => {
   const p = lookupPassage(2, 255, 255)!;
@@ -91,4 +101,19 @@ test("GET health check reports whether the key is set", async () => {
   const body = await (await GET()).json();
   assert.equal(body.ok, true);
   assert.equal(body.apiKeyConfigured, true);
+  assert.equal(body.quranLoaded, true);
+});
+
+test("a badly pasted API key gets a clear message", async () => {
+  const { client, calls } = fakeClient([]);
+  process.env.ANTHROPIC_API_KEY = "sk-ant-\u2026abc";
+  try {
+    const res = await handleReflect(req({ imageBase64: "aGVsbG8=" }), () => client);
+    assert.equal(res.status, 500);
+    assert.match((await res.json()).error, /API key/);
+    assert.equal((await (await GET()).json()).apiKeyWellFormed, false);
+    assert.equal(calls.length, 0);
+  } finally {
+    process.env.ANTHROPIC_API_KEY = "test-key";
+  }
 });
