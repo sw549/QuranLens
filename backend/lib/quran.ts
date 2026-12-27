@@ -1,5 +1,4 @@
 import { readFileSync } from "node:fs";
-import path from "node:path";
 
 type Surah = {
   id: number;
@@ -24,14 +23,20 @@ let cache: Surah[] | null = null;
 
 function load(): Surah[] {
   if (!cache) {
-    // process.cwd() is the backend folder locally and on Vercel (data/** is bundled via vercel.json).
-    const file = path.join(process.cwd(), "data", "quran.json");
+    // Resolve from this file, not process.cwd(): on Vercel the working directory is the
+    // repo root, while data/** is bundled under backend/ (see vercel.json).
+    const file = new URL("../data/quran.json", import.meta.url);
     cache = JSON.parse(readFileSync(file, "utf8")) as Surah[];
   }
   return cache;
 }
 
 export const MAX_AYAHS_PER_PASSAGE = 5;
+
+/** Loads the verse text, and throws if it is missing from the deployment. */
+export function assertQuranLoaded(): void {
+  if (load().length !== 114) throw new Error("quran.json is incomplete");
+}
 
 /** Returns the passage, or null if the reference does not exist in the Quran. */
 export function lookupPassage(surahNumber: number, ayahStart: number, ayahEnd: number): VersePassage | null {

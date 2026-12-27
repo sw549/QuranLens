@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { createReflection, ReflectError, MODEL, type ImageInput } from "../lib/reflect.js";
+import { assertQuranLoaded } from "../lib/quran.js";
 
 // Roughly 3 MB of base64. The app sends a resized JPEG well under this.
 const MAX_BASE64_LENGTH = 4_000_000;
@@ -12,9 +13,32 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
-/** Open this URL in a browser to check the server is running and the key is set. */
+/** False if the key has spaces, line breaks or symbols picked up while pasting. Never reveals the key. */
+function apiKeyWellFormed(): boolean {
+  return /^[\x21-\x7e]+$/.test((process.env.ANTHROPIC_API_KEY ?? "").trim());
+}
+
+function quranTextLoaded(): boolean {
+  try {
+    assertQuranLoaded();
+    return true;
+  } catch (err) {
+    console.error("Could not load the verse text", err);
+    return false;
+  }
+}
+
+/** Open this URL in a browser to check the server is running, the key is set and the verse text loads. */
 export async function GET(): Promise<Response> {
-  return json({ ok: true, app: "QuranLens", model: MODEL, apiKeyConfigured: Boolean(process.env.ANTHROPIC_API_KEY) });
+  const quranLoaded = quranTextLoaded();
+  return json({
+    ok: quranLoaded,
+    app: "QuranLens",
+    model: MODEL,
+    apiKeyConfigured: Boolean(process.env.ANTHROPIC_API_KEY),
+    apiKeyWellFormed: apiKeyWellFormed(),
+    quranLoaded,
+  });
 }
 
 export async function POST(request: Request): Promise<Response> {
@@ -37,6 +61,12 @@ export async function handleReflect(request: Request, makeClient: () => Anthropi
   const mediaType = typeof body.mediaType === "string" ? body.mediaType : "image/jpeg";
   if (!base64 || !MEDIA_TYPES.has(mediaType)) return json({ error: "Please send a photo." }, 400);
   if (base64.length > MAX_BASE64_LENGTH) return json({ error: "That photo is too large." }, 413);
+
+  if (!apiKeyWellFormed()) {
+    return json({ error: "The server's API key isn't working. Check it in Vercel." }, 500);
+  }
+  // Check before calling Claude, so a broken deployment never costs money.
+  if (!quranTextLoaded()) return json({ error: "The server can't find its Quran text." }, 500);
 
   try {
     const result = await createReflection(makeClient(), { base64, mediaType: mediaType as ImageInput["mediaType"] });

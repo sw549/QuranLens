@@ -14,7 +14,7 @@ The server is what keeps your Anthropic API key safe.
    - Value: paste your Anthropic API key
 5. Click **Deploy** and wait for the confetti.
 6. Click **Continue to Dashboard**. Under **Domains** you'll see an address like `quranlens-abc.vercel.app`.
-7. Check it works: open `https://YOUR-ADDRESS.vercel.app/api/reflect` in your browser. You should see `"ok":true` and `"apiKeyConfigured":true`.
+7. Check it works: open `https://YOUR-ADDRESS.vercel.app/api/reflect` in your browser. You should see `"ok":true`, `"apiKeyConfigured":true` and `"quranLoaded":true`.
 8. Send that address to Claude in the project thread. It isn't secret.
 
 Tip: in the Anthropic Console, under **Billing > Limits**, set a monthly spend limit (for example $10) so costs can never surprise you. Each photo costs roughly a few cents.
