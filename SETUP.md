@@ -17,7 +17,21 @@ The server is what keeps your Anthropic API key safe.
 7. Check it works: open `https://YOUR-ADDRESS.vercel.app/api/reflect` in your browser. You should see `"ok":true`, `"apiKeyConfigured":true` and `"quranLoaded":true`.
 8. Send that address to Claude in the project thread. It isn't secret.
 
-Tip: in the Anthropic Console, under **Billing > Limits**, set a monthly spend limit (for example $10) so costs can never surprise you. Each photo costs roughly a few cents.
+### Set a monthly spend limit
+
+1. Open [platform.claude.com/spending/spend-limits](https://platform.claude.com/spending/spend-limits) and sign in.
+2. Next to **Monthly spend limit**, click **Set limit** (or **Adjust limit**).
+3. Type an amount, for example `10`, and save. Each photo costs roughly a few cents.
+
+### Turn on the full daily photo limit (free)
+
+The server allows 20 photos a day per person and 100 a day in total. To count reliably it needs a small free database.
+
+1. Open [vercel.com/marketplace/upstash/upstash-kv](https://vercel.com/marketplace/upstash/upstash-kv) and click **Install**.
+2. Choose **Create New Upstash Account**, pick **Redis**, and pick the **Free** plan. Stop if it asks for a card.
+3. Connect it to your QuranLens server project. If it offers a custom prefix, leave it as it is.
+4. In that project, open **Deployments**, click the **...** next to the top one, and choose **Redeploy**.
+5. Open `https://YOUR-ADDRESS.vercel.app/api/reflect`. It should show `"usageLimit":"shared"`.
 
 ## Part 2: Create the app on Expo
 
