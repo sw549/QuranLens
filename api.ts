@@ -1,12 +1,14 @@
 import { API_URL } from "./config";
 import type { Reflection } from "./types";
 
-export async function requestReflection(imageBase64: string): Promise<Reflection> {
+export async function requestReflection(imageBase64: string, signal?: AbortSignal): Promise<Reflection> {
   if (API_URL.includes("YOUR-VERCEL-PROJECT")) {
     throw new Error("The app isn't connected to its server yet. Add the server address in config.ts.");
   }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 90_000);
+  const onCancel = () => controller.abort();
+  signal?.addEventListener("abort", onCancel);
   try {
     const res = await fetch(API_URL, {
       method: "POST",
@@ -23,5 +25,6 @@ export async function requestReflection(imageBase64: string): Promise<Reflection
     throw e;
   } finally {
     clearTimeout(timer);
+    signal?.removeEventListener("abort", onCancel);
   }
 }

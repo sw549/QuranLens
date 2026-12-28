@@ -6,14 +6,14 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.sw549.quranlens"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#0F1F1A",
+        "backgroundColor": "#14286B",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -31,6 +31,22 @@
           "cameraPermission": "QuranLens uses your camera so you can photograph something and receive a related Quranic reflection.",
           "microphonePermission": false,
           "recordAudioAndroid": false
+        }
+      ],
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#14286B",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "QuranLens opens your photos so you can choose one to reflect on.",
+          "microphonePermission": false
         }
       ]
     ],
