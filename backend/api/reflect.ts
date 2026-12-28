@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { createReflection, ReflectError, MODEL, type ImageInput } from "../lib/reflect.js";
 import { assertQuranLoaded } from "../lib/quran.js";
+import { countPhoto, limitStatus, DAILY_LIMIT_PER_PERSON } from "../lib/limit.js";
 
 // Roughly 3 MB of base64. The app sends a resized JPEG well under this.
 const MAX_BASE64_LENGTH = 4_000_000;
@@ -38,6 +39,7 @@ export async function GET(): Promise<Response> {
     apiKeyConfigured: Boolean(process.env.ANTHROPIC_API_KEY),
     apiKeyWellFormed: apiKeyWellFormed(),
     quranLoaded,
+    usageLimit: await limitStatus(),
   });
 }
 
@@ -67,6 +69,15 @@ export async function handleReflect(request: Request, makeClient: () => Anthropi
   }
   // Check before calling Claude, so a broken deployment never costs money.
   if (!quranTextLoaded()) return json({ error: "The server can't find its Quran text." }, 500);
+
+  // Last check before Claude, so only photos that would cost money are counted.
+  const over = await countPhoto(request);
+  if (over === "person") {
+    return json({ error: `You've reached today's limit of ${DAILY_LIMIT_PER_PERSON} photos. Please try again tomorrow.` }, 429);
+  }
+  if (over === "total") {
+    return json({ error: "QuranLens has reached its limit for today. Please try again tomorrow." }, 429);
+  }
 
   try {
     const result = await createReflection(makeClient(), { base64, mediaType: mediaType as ImageInput["mediaType"] });
