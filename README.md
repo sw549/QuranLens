@@ -25,6 +25,8 @@ Point your phone's camera at anything, tap **Go**, and receive a reflection from
 ## Design
 
 - Quran text always sits on blue. Anything the AI wrote sits on white, so the two are never confused.
+- Verses never sit on top of the photo, because a photo can show something unfitting, such as a toilet.
+- The starter page shows every time the app opens.
 - The Arabic font is Scheherazade New because it has every mark used in `quran.json`. Check that before changing it: Amiri Quran, for example, is missing one that 1,241 verses use.
 
 ## Setup

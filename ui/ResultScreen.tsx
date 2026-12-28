@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Image, ScrollView, Share, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Passage, Reflection } from "../types";
 import { Button, RoundButton } from "./controls";
@@ -16,18 +15,14 @@ export function ResultScreen({ photoUri, data, onNewPhoto }: Props) {
   const { height } = useWindowDimensions();
   const [sizeIndex, setSizeIndex] = useTextSize();
   const [sizing, setSizing] = useState(false);
-  const [pastPhoto, setPastPhoto] = useState(false);
   const size = TEXT_SIZES[sizeIndex];
   const photoHeight = Math.round(height * 0.4);
 
   return (
     <View style={styles.screen}>
-      <StatusBar style={pastPhoto ? "dark" : "light"} />
-      <ScrollView
-        contentContainerStyle={{ paddingBottom: 32 }}
-        scrollEventThrottle={32}
-        onScroll={(e) => setPastPhoto(e.nativeEvent.contentOffset.y > photoHeight - insets.top)}
-      >
+      {/* Keeps the clock and battery readable however white the photo is. */}
+      <View style={{ height: insets.top, backgroundColor: COLORS.lapis }} />
+      <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
         <Image source={{ uri: photoUri }} style={{ width: "100%", height: photoHeight }} accessibilityLabel="Your photo" />
         <Text style={styles.scene}>{data.scene}</Text>
 
@@ -48,9 +43,6 @@ export function ResultScreen({ photoUri, data, onNewPhoto }: Props) {
           </Text>
         </View>
       </ScrollView>
-
-      {/* Keeps the clock and battery readable once the page scrolls under them. */}
-      {pastPhoto && <View style={[styles.statusStrip, { height: insets.top }]} />}
 
       <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 12) }]}>
         {sizing && (
@@ -172,7 +164,6 @@ const styles = StyleSheet.create({
   heading: { fontFamily: FONTS.serifMedium, fontSize: 25, lineHeight: 32, color: COLORS.ink, marginBottom: 8 },
   prose: { fontFamily: FONTS.serif, color: COLORS.ink },
   footnote: { fontFamily: FONTS.sans, fontSize: 15, lineHeight: 21, color: COLORS.inkSoft, marginTop: 24 },
-  statusStrip: { position: "absolute", top: 0, left: 0, right: 0, backgroundColor: COLORS.paper },
   bar: { backgroundColor: COLORS.paper, borderTopWidth: 1, borderTopColor: COLORS.line, paddingTop: 12, paddingHorizontal: 16 },
   barRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   sizer: { flexDirection: "row", alignItems: "center", gap: 12, paddingBottom: 12 },

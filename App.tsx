@@ -36,7 +36,14 @@ export default function App() {
     ScheherazadeNew_500Medium,
   });
   const [permission, requestPermission] = useCameraPermissions();
+  // The starter page opens the app every time, even once the camera is allowed.
+  const [started, setStarted] = useState(false);
   const ready = (fontsLoaded || !!fontError) && !!permission;
+
+  async function start() {
+    const granted = permission?.granted || (await requestPermission()).granted;
+    if (granted) setStarted(true);
+  }
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
@@ -47,10 +54,10 @@ export default function App() {
       <StatusBar style="light" />
       {!ready ? (
         <View style={shared.lapisScreen} />
-      ) : permission.granted ? (
+      ) : started && permission.granted ? (
         <Main />
       ) : (
-        <WelcomeScreen canAsk={permission.canAskAgain} onAllow={requestPermission} />
+        <WelcomeScreen canUseCamera={permission.granted || permission.canAskAgain} onStart={start} />
       )}
     </SafeAreaProvider>
   );
