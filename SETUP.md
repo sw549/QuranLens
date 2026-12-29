@@ -49,6 +49,6 @@ Claude will then add the server address and project ID to the code. Wait for Cla
 4. Wait about 10 to 20 minutes. Free builds sometimes wait in a queue first.
 5. When it finishes, open the build page **on your phone** (or scan its QR code with your phone camera) and tap **Install**.
 6. Android may say it blocks apps from unknown sources. Tap **Settings**, allow your browser to install apps, then go back and install.
-7. Open **QuranLens**, tap **Start**, allow the camera, point at something, and tap **Go**.
+7. Open **QuranLens**, tap **Take a photo**, allow the camera, point at something, and tap **Go**.
 
 To get a newer version later, repeat Part 3 and install over the old one.
