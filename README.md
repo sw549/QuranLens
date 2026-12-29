@@ -27,7 +27,7 @@ Point your phone's camera at anything, tap **Go**, and receive a reflection from
 
 - Quran text always sits on blue. Anything the AI wrote sits on white, so the two are never confused.
 - The star pattern stays out from behind the Quran text and the reflection. See `ui/StarryGround.tsx`.
-- Results show the whole photo, never cropped, above the words.
+- Results show the whole photo, never cropped, as large as it can be while the first line of the verse still shows without scrolling.
 - Verses never sit on top of the photo, because a photo can show something unfitting, such as a toilet.
 - Results open with one ayah and a short reflection. "Read the deeper reflection" opens the rest on the same page: each further passage with its own short reflection, then one reflection that joins them all.
 - The starter page shows every time the app opens.
