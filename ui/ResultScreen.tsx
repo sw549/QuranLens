@@ -18,8 +18,12 @@ export function ResultScreen({ photoUri, data, onNewPhoto }: Props) {
   const { height } = useWindowDimensions();
   const [sizeIndex, setSizeIndex] = useTextSize();
   const [sizing, setSizing] = useState(false);
+  const [deeper, setDeeper] = useState(false);
   const size = TEXT_SIZES[sizeIndex];
-  const photoHeight = Math.round(height * 0.4);
+  const prose = [styles.prose, { fontSize: size.english, lineHeight: size.english * 1.5 }];
+  // The server puts the one ayah that fits the photo best first.
+  const [best, ...others] = data.passages;
+  const photoHeight = Math.round(height * 0.18);
 
   return (
     <View style={styles.screen}>
@@ -29,22 +33,41 @@ export function ResultScreen({ photoUri, data, onNewPhoto }: Props) {
         <Image source={{ uri: photoUri }} style={{ width: "100%", height: photoHeight }} accessibilityLabel="Your photo" />
         <Text style={styles.scene}>{data.scene}</Text>
 
-        {data.passages.map((p) => (
-          <PassageView key={p.reference} passage={p} size={size} />
-        ))}
-
-        <View style={styles.reflection}>
-          <Text style={styles.heading} accessibilityRole="header">
-            Reflection
-          </Text>
-          <Text selectable style={[styles.prose, { fontSize: size.english, lineHeight: size.english * 1.55 }]}>
-            {data.reflection}
-          </Text>
-          <Text style={styles.footnote}>
-            The verses on blue are exact Quran text: Uthmani script with the Saheeh International translation. The words
-            on white are written by AI. They are a reflection, not a religious ruling.
-          </Text>
+        <PassageView passage={best} size={size} />
+        <Text selectable style={[prose, styles.short]}>
+          {data.shortReflection}
+        </Text>
+        <View style={styles.more}>
+          <Button
+            kind="outline"
+            label={deeper ? "Show less" : "Read the deeper reflection"}
+            icon={deeper ? "up" : "down"}
+            onPress={() => setDeeper(!deeper)}
+          />
         </View>
+
+        {deeper && (
+          <View>
+            {others.map((p) => (
+              <View key={p.reference}>
+                <PassageView passage={p} size={size} />
+                <Text selectable style={[prose, styles.connection]}>
+                  {p.connection}
+                </Text>
+              </View>
+            ))}
+            <Text style={styles.heading} accessibilityRole="header">
+              Deeper reflection
+            </Text>
+            <Text selectable style={[prose, styles.long]}>
+              {data.reflection}
+            </Text>
+          </View>
+        )}
+        <Text style={styles.footnote}>
+          The verses on blue are exact Quran text: Uthmani script with the Saheeh International translation. The words on
+          white are written by AI. They are a reflection, not a religious ruling.
+        </Text>
         <StarBand height={PAGE_END} color={COLORS.lapis} opacity={0.2} strongest="bottom" />
       </ScrollView>
 
@@ -71,7 +94,12 @@ export function ResultScreen({ photoUri, data, onNewPhoto }: Props) {
         <View style={styles.barRow}>
           <RoundButton tone="paper" text="Aa" label="Text size" on={sizing} onPress={() => setSizing(!sizing)} />
           <Button grow kind="lapis" label="New photo" onPress={onNewPhoto} />
-          <RoundButton tone="paper" icon="share" label="Share the verses" onPress={() => shareVerses(data.passages)} />
+          <RoundButton
+            tone="paper"
+            icon="share"
+            label="Share the verses and reflection"
+            onPress={() => shareResult(data, deeper)}
+          />
         </View>
       </View>
     </View>
@@ -80,31 +108,28 @@ export function ResultScreen({ photoUri, data, onNewPhoto }: Props) {
 
 function PassageView({ passage: p, size }: { passage: Passage; size: (typeof TEXT_SIZES)[number] }) {
   return (
-    <View>
-      <View style={styles.passage}>
-        <StarBand height={78} color="#fff" opacity={0.2} strongest="top" />
-        <View style={styles.passageHead}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.surah} accessibilityRole="header">
-              {p.surahTransliteration} {p.reference}
-            </Text>
-            <Text style={styles.surahMeaning}>{p.surahTranslation}</Text>
-          </View>
-          <Text style={styles.surahArabic}>{p.surahName}</Text>
+    <View style={styles.passage}>
+      <StarBand height={78} color="#fff" opacity={0.2} strongest="top" />
+      <View style={styles.passageHead}>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.surah} accessibilityRole="header">
+            {p.surahTransliteration} {p.reference}
+          </Text>
+          <Text style={styles.surahMeaning}>{p.surahTranslation}</Text>
         </View>
-        {p.verses.map((v) => (
-          <View key={v.ayah} style={styles.verse}>
-            <Text selectable style={[styles.arabic, { fontSize: size.arabic, lineHeight: size.arabic * 2.05 }]}>
-              {v.arabic} <Text style={styles.ayahMark}>{ayahMark(v.ayah)}</Text>
-            </Text>
-            <Text selectable style={[styles.english, { fontSize: size.english, lineHeight: size.english * 1.45 }]}>
-              {p.verses.length > 1 && <Text style={styles.ayahNumber}>{v.ayah} </Text>}
-              {v.english}
-            </Text>
-          </View>
-        ))}
+        <Text style={styles.surahArabic}>{p.surahName}</Text>
       </View>
-      <Text style={[styles.connection, { fontSize: size.english, lineHeight: size.english * 1.45 }]}>{p.connection}</Text>
+      {p.verses.map((v) => (
+        <View key={v.ayah} style={styles.verse}>
+          <Text selectable style={[styles.arabic, { fontSize: size.arabic, lineHeight: size.arabic * 1.95 }]}>
+            {v.arabic} <Text style={styles.ayahMark}>{ayahMark(v.ayah)}</Text>
+          </Text>
+          <Text selectable style={[styles.english, { fontSize: size.english, lineHeight: size.english * 1.45 }]}>
+            {p.verses.length > 1 && <Text style={styles.ayahNumber}>{v.ayah} </Text>}
+            {v.english}
+          </Text>
+        </View>
+      ))}
     </View>
   );
 }
@@ -114,16 +139,22 @@ function ayahMark(n: number) {
   return "\u06DD" + String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
 }
 
-/** Shares only the verified verses, never the AI's words. */
-function shareVerses(passages: Passage[]) {
-  const message = passages
-    .map((p) => {
-      const arabic = p.verses.map((v) => v.arabic).join("\n");
-      const english = p.verses.map((v) => v.english).join(" ");
-      return `${arabic}\n\n${english}\n\nQuran ${p.reference} (${p.surahTransliteration}), Saheeh International`;
-    })
-    .join("\n\n\n");
-  Share.share({ message }).catch(() => {});
+const BY_AI = "(written by AI in the QuranLens app)";
+
+/** Shares what is showing, in the same order. Every reflection is labelled, so nobody takes the AI's words for Quran text. */
+function shareResult({ passages: [best, ...others], shortReflection, reflection }: Reflection, deeper: boolean) {
+  const parts = [verseText(best), `Reflection ${BY_AI}\n\n${shortReflection}`];
+  if (deeper) {
+    for (const p of others) parts.push(verseText(p), `Reflection ${BY_AI}\n\n${p.connection}`);
+    parts.push(`Deeper reflection ${BY_AI}\n\n${reflection}`);
+  }
+  Share.share({ message: parts.join("\n\n\n") }).catch(() => {});
+}
+
+function verseText(p: Passage) {
+  const arabic = p.verses.map((v) => v.arabic).join("\n");
+  const english = p.verses.map((v) => v.english).join(" ");
+  return `${arabic}\n\n${english}\n\nQuran ${p.reference} (${p.surahTransliteration}), Saheeh International`;
 }
 
 function useTextSize() {
@@ -148,28 +179,30 @@ const styles = StyleSheet.create({
   page: { paddingBottom: PAGE_END },
   scene: {
     fontFamily: FONTS.serifMedium,
-    fontSize: 25,
-    lineHeight: 32,
+    fontSize: 22,
+    lineHeight: 28,
     color: COLORS.ink,
     paddingHorizontal: 22,
-    paddingTop: 20,
-    paddingBottom: 22,
+    paddingTop: 14,
+    paddingBottom: 14,
   },
-  passage: { overflow: "hidden", backgroundColor: COLORS.lapis, marginHorizontal: 8, borderRadius: 24, paddingHorizontal: 18, paddingVertical: 20 },
+  passage: { overflow: "hidden", backgroundColor: COLORS.lapis, marginHorizontal: 8, borderRadius: 24, paddingHorizontal: 18, paddingVertical: 16 },
   passageHead: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
   surah: { fontFamily: FONTS.sansBold, fontSize: 19, lineHeight: 25, color: COLORS.gold },
   surahMeaning: { fontFamily: FONTS.sans, fontSize: 16, lineHeight: 22, color: COLORS.onLapisSoft },
   surahArabic: { fontFamily: FONTS.arabic, fontSize: 26, lineHeight: 48, marginTop: -6, color: COLORS.gold },
-  verse: { marginTop: 18 },
+  verse: { marginTop: 10 },
   arabic: { fontFamily: FONTS.arabic, color: COLORS.onLapis, textAlign: "right", writingDirection: "rtl" },
   ayahMark: { color: COLORS.gold },
-  english: { fontFamily: FONTS.serif, color: COLORS.onLapis, marginTop: 18 },
+  english: { fontFamily: FONTS.serif, color: COLORS.onLapis, marginTop: 12 },
   ayahNumber: { fontFamily: FONTS.sansBold, color: COLORS.gold },
-  connection: { fontFamily: FONTS.serif, color: COLORS.ink, paddingHorizontal: 22, paddingTop: 16, paddingBottom: 28 },
-  reflection: { marginHorizontal: 22, paddingTop: 24, borderTopWidth: 1, borderTopColor: COLORS.line },
-  heading: { fontFamily: FONTS.serifMedium, fontSize: 25, lineHeight: 32, color: COLORS.ink, marginBottom: 8 },
-  prose: { fontFamily: FONTS.serif, color: COLORS.ink },
-  footnote: { fontFamily: FONTS.sans, fontSize: 15, lineHeight: 21, color: COLORS.inkSoft, marginTop: 24 },
+  prose: { fontFamily: FONTS.serif, color: COLORS.ink, paddingHorizontal: 22 },
+  short: { paddingTop: 14 },
+  long: { paddingBottom: 26 },
+  connection: { paddingTop: 14, paddingBottom: 26 },
+  more: { paddingHorizontal: 22, paddingTop: 16, paddingBottom: 26 },
+  heading: { fontFamily: FONTS.serifMedium, fontSize: 25, lineHeight: 32, color: COLORS.ink, paddingHorizontal: 22, marginBottom: 10 },
+  footnote: { fontFamily: FONTS.sans, fontSize: 15, lineHeight: 21, color: COLORS.inkSoft, paddingHorizontal: 22 },
   bar: { backgroundColor: COLORS.paper, borderTopWidth: 1, borderTopColor: COLORS.line, paddingTop: 12, paddingHorizontal: 16 },
   barRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   sizer: { flexDirection: "row", alignItems: "center", gap: 12, paddingBottom: 12 },

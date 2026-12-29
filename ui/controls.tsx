@@ -6,6 +6,8 @@ const ICONS = {
   gallery: "M4 5h16v14H4zM4 16l5-5 4 4 2.5-2.5L20 17M15.5 9.2v.1",
   light: "M13 3 6 13.5h5L10 21l8-11h-5.5z",
   share: "M12 15V4M8 7.5 12 3.5l4 4M5 12v8h14v-8",
+  down: "M6 9.5l6 6 6-6",
+  up: "M6 14.5l6-6 6 6",
   close: "M6 6l12 12M18 6 6 18",
 };
 
@@ -17,9 +19,10 @@ export function Icon({ name, color, size = 26 }: { name: keyof typeof ICONS; col
   );
 }
 
-type ButtonProps = { label: string; onPress: () => void; kind?: "gold" | "lapis" | "quiet"; grow?: boolean };
+type ButtonProps = { label: string; onPress: () => void; kind?: "gold" | "lapis" | "quiet" | "outline"; grow?: boolean; icon?: keyof typeof ICONS };
 
-export function Button({ label, onPress, kind = "gold", grow }: ButtonProps) {
+export function Button({ label, onPress, kind = "gold", grow, icon }: ButtonProps) {
+  const color = kind === "gold" ? COLORS.lapisDeep : kind === "outline" ? COLORS.lapis : COLORS.onLapis;
   return (
     <Pressable
       accessibilityRole="button"
@@ -28,10 +31,11 @@ export function Button({ label, onPress, kind = "gold", grow }: ButtonProps) {
     >
       <Text
         maxFontSizeMultiplier={1.4}
-        style={[styles.label, { color: kind === "gold" ? COLORS.lapisDeep : COLORS.onLapis }]}
+        style={[styles.label, { color }]}
       >
         {label}
       </Text>
+      {icon && <Icon name={icon} color={color} size={22} />}
     </Pressable>
   );
 }
@@ -79,12 +83,13 @@ export function Spacer({ h }: { h: number }) {
 }
 
 const styles = StyleSheet.create({
-  button: { minHeight: 54, paddingHorizontal: 30, borderRadius: 27, alignItems: "center", justifyContent: "center" },
+  button: { flexDirection: "row", gap: 8, minHeight: 54, paddingHorizontal: 30, borderRadius: 27, alignItems: "center", justifyContent: "center" },
   gold: { backgroundColor: COLORS.gold },
   lapis: { backgroundColor: COLORS.lapis },
+  outline: { borderWidth: 2, borderColor: COLORS.lapis },
   quiet: { backgroundColor: "transparent" },
   pressed: { opacity: 0.6 },
-  label: { fontFamily: FONTS.sansBold, fontSize: 19 },
+  label: { flexShrink: 1, textAlign: "center", fontFamily: FONTS.sansBold, fontSize: 19 },
   round: { width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center" },
   roundText: { fontFamily: FONTS.sansBold, fontSize: 21 },
 });

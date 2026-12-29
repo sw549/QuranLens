@@ -6,7 +6,7 @@ Point your phone's camera at anything, tap **Go**, and receive a reflection from
 
 1. The app (Expo / React Native, works on Android and iPhone) takes a photo and shrinks it.
 2. It sends the photo to a small server (`backend/`, hosted on Vercel's free plan). The server holds the Anthropic API key, so the key is never inside the app.
-3. The server asks Claude (`claude-opus-5-5`) to check that the photo is suitable first. Violent, sexual, hateful or disgusting photos are declined and never get verses. Sad but sincere ones, such as a hospital room or a grave, are welcome. The rules are at the top of `backend/lib/reflect.ts`. If the photo is fine, Claude is asked in the same request to describe the photo, pick 1 to 3 Quran passages **by reference only** (for example 2:255), and write a short reflection.
+3. The server asks Claude (`claude-opus-5-5`) to check that the photo is suitable first. Violent, sexual, hateful or disgusting photos are declined and never get verses. Sad but sincere ones, such as a hospital room or a grave, are welcome. The rules are at the top of `backend/lib/reflect.ts`. If the photo is fine, Claude is asked in the same request to describe the photo, pick verses **by reference only** (for example 2:255): the one ayah that fits the photo best, and up to 2 more passages. It writes a short reflection for each, and a deeper one that joins them all. The rules for choosing are in the same file, and the server keeps the deeper part to a minute and a half of reading (300 English words) by leaving out whole passages.
 4. The server checks every reference against a bundled, verified Quran dataset and drops any that don't exist. The Arabic (Uthmani script) and English (Saheeh International) shown in the app always come from that dataset, never from the AI. See `backend/data/SOURCES.md`.
 5. To keep costs down, the server allows 20 photos a day per person (per internet address) and 100 a day in total, resetting at midnight UTC. The numbers are at the top of `backend/lib/limit.ts`. Counts are kept in a free Upstash Redis store connected in Vercel; without it, each running copy of the server counts on its own, which is weaker.
 
@@ -27,6 +27,7 @@ Point your phone's camera at anything, tap **Go**, and receive a reflection from
 - Quran text always sits on blue. Anything the AI wrote sits on white, so the two are never confused.
 - The star pattern stays out from behind the Quran text and the reflection. See `ui/StarryGround.tsx`.
 - Verses never sit on top of the photo, because a photo can show something unfitting, such as a toilet.
+- Results open with one ayah and a short reflection. "Read the deeper reflection" opens the rest on the same page: each further passage with its own short reflection, then one reflection that joins them all.
 - The starter page shows every time the app opens.
 - The Arabic font is Scheherazade New because it has every mark used in `quran.json`. Check that before changing it: Amiri Quran, for example, is missing one that 1,241 verses use.
 

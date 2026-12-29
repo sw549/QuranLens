@@ -31,7 +31,6 @@ function load(): Surah[] {
   return cache;
 }
 
-export const MAX_AYAHS_PER_PASSAGE = 5;
 
 /** Loads the verse text, and throws if it is missing from the deployment. */
 export function assertQuranLoaded(): void {
@@ -44,7 +43,6 @@ export function lookupPassage(surahNumber: number, ayahStart: number, ayahEnd: n
   const surah = load()[surahNumber - 1];
   if (!surah || surah.id !== surahNumber) return null;
   if (ayahStart < 1 || ayahEnd < ayahStart || ayahEnd > surah.verses.length) return null;
-  if (ayahEnd - ayahStart + 1 > MAX_AYAHS_PER_PASSAGE) return null;
 
   const verses = [];
   for (let a = ayahStart; a <= ayahEnd; a++) {

@@ -62,7 +62,6 @@ test("lookupPassage returns verified text and rejects bad references", () => {
   assert.equal(lookupPassage(115, 1, 1), null);
   assert.equal(lookupPassage(0, 1, 1), null);
   assert.equal(lookupPassage(2, 10, 9), null);
-  assert.equal(lookupPassage(2, 1, 20), null); // too long
 });
 
 test("POST returns verse text from the dataset, not from the model", async () => {
@@ -70,39 +69,41 @@ test("POST returns verse text from the dataset, not from the model", async () =>
     {
       photo_check: "ok",
       scene: "A tree with green leaves.",
-      passages: [
-        { surah: 14, ayah_start: 24, ayah_end: 25, connection: "A good word is likened to a good tree." },
+      best_ayah: { surah: 26, ayah: 7, connection: "Things that grow." },
+      more_passages: [
         { surah: 999, ayah_start: 1, ayah_end: 1, connection: "invalid" },
+        { surah: 14, ayah_start: 24, ayah_end: 25, connection: "A good word is likened to a good tree." },
       ],
+      short_reflection: "Look again (26:7).",
       reflection: "Reflect on (14:24-25).",
     },
   ]);
   const res = await handleReflect(req({ imageBase64: "aGVsbG8=", mediaType: "image/jpeg" }), () => client);
   assert.equal(res.status, 200);
   const body = await res.json();
-  assert.equal(body.passages.length, 1);
-  assert.equal(body.passages[0].reference, "14:24-25");
-  assert.equal(body.passages[0].verses.length, 2);
-  assert.equal(body.passages[0].verses[0].english, lookupPassage(14, 24, 24)!.verses[0].english);
+  assert.deepEqual(body.passages.map((p: { reference: string }) => p.reference), ["26:7", "14:24-25"]);
+  assert.equal(body.passages[1].verses.length, 2);
+  assert.equal(body.passages[1].verses[0].english, lookupPassage(14, 24, 24)!.verses[0].english);
+  assert.equal(body.shortReflection, "Look again (26:7).");
   assert.equal(calls.length, 1);
   assert.equal(calls[0].model, "claude-opus-5-5");
   assert.equal(calls[0].messages[0].content[0].source.data, "aGVsbG8=");
 });
 
-test("retries once when every reference is invalid", async () => {
+test("retries once when the best ayah doesn't exist", async () => {
   const { client, calls } = fakeClient([
-    { photo_check: "ok", scene: "x", passages: [{ surah: 1, ayah_start: 50, ayah_end: 50, connection: "c" }], reflection: "r" },
-    { photo_check: "ok", scene: "x", passages: [{ surah: 55, ayah_start: 13, ayah_end: 13, connection: "c" }], reflection: "r" },
+    { photo_check: "ok", scene: "x", best_ayah: { surah: 1, ayah: 50, connection: "c" }, more_passages: [], reflection: "r" },
+    { photo_check: "ok", scene: "x", best_ayah: { surah: 55, ayah: 13, connection: "c" }, more_passages: [], reflection: "r" },
   ]);
   const res = await handleReflect(req({ imageBase64: "aGVsbG8=" }), () => client);
   assert.equal(res.status, 200);
   assert.equal(calls.length, 2);
-  assert.match(calls[1].messages[0].content[1].text, /do not exist/);
+  assert.match(calls[1].messages[0].content[1].text, /no valid best ayah \(1:50\)/);
   assert.equal((await res.json()).passages[0].reference, "55:13");
 });
 
 test("gives up after two invalid attempts", async () => {
-  const { client } = fakeClient([{ photo_check: "ok", scene: "x", passages: [], reflection: "r" }]);
+  const { client } = fakeClient([{ photo_check: "ok", scene: "x", best_ayah: null, more_passages: [], reflection: "r" }]);
   const res = await handleReflect(req({ imageBase64: "aGVsbG8=" }), () => client);
   assert.equal(res.status, 502);
 });
@@ -110,7 +111,7 @@ test("gives up after two invalid attempts", async () => {
 test("an unsuitable photo never gets verses, even if the model sends some", async () => {
   for (const photo_check of ["violent", "sexual", "hateful", "disgusting", "self_harm", undefined]) {
     const { client, calls } = fakeClient([
-      { photo_check, scene: "x", passages: [{ surah: 55, ayah_start: 13, ayah_end: 13, connection: "c" }], reflection: "r" },
+      { photo_check, scene: "x", best_ayah: { surah: 55, ayah: 13, connection: "c" }, more_passages: [], reflection: "r" },
     ]);
     const res = await handleReflect(req({ imageBase64: "aGVsbG8=" }), () => client);
     assert.equal(res.status, 422);
@@ -132,7 +133,7 @@ test("a photo the model refuses outright is declined the same way", async () => 
 });
 
 test("the photo is judged before verses are chosen", async () => {
-  const { client, calls } = fakeClient([{ photo_check: "violent", scene: "", passages: [], reflection: "" }]);
+  const { client, calls } = fakeClient([{ photo_check: "violent", scene: "", best_ayah: null, more_passages: [], reflection: "" }]);
   await handleReflect(req({ imageBase64: "aGVsbG8=" }), () => client);
   assert.equal(Object.keys(calls[0].output_config.format.schema.properties)[0], "photo_check");
 });
@@ -162,4 +163,22 @@ test("a badly pasted API key gets a clear message", async () => {
   } finally {
     process.env.ANTHROPIC_API_KEY = "test-key";
   }
+});
+
+test("one ayah comes first, and the deeper reflection stays within its reading time", async () => {
+  const p = (surah: number, ayah_start: number, ayah_end: number) => ({ surah, ayah_start, ayah_end, connection: "c" });
+  const refs = async (more_passages: unknown[], words = 100) => {
+    const reflection = "word ".repeat(words);
+    const { client } = fakeClient([
+      { photo_check: "ok", scene: "x", best_ayah: { surah: 16, ayah: 78, connection: "c" }, more_passages, short_reflection: "s", reflection },
+    ]);
+    const body = await (await handleReflect(req({ imageBase64: "aGVsbG8=" }), () => client)).json();
+    return body.passages.map((x: { reference: string }) => x.reference);
+  };
+  assert.deepEqual(await refs([]), ["16:78"]);
+  assert.deepEqual(await refs([p(75, 3, 4), p(80, 24, 27)]), ["16:78", "75:3-4", "80:24-27"]); // many short ayahs fit
+  assert.deepEqual(await refs([p(75, 3, 4), p(6, 99, 99)], 200), ["16:78", "75:3-4"]); // over: the last goes, whole
+  assert.deepEqual(await refs([p(2, 282, 282)]), ["16:78"]); // longest ayah in the Quran
+  assert.deepEqual(await refs([p(75, 3, 4)], 290), ["16:78"]); // the reflection itself counts
+  assert.deepEqual(await refs([p(16, 77, 78), p(75, 3, 4)]), ["16:78", "75:3-4"]); // repeats the best ayah
 });

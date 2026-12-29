@@ -12,6 +12,9 @@ export type Passage = {
 
 export type Reflection = {
   scene: string;
+  /** About the first passage only. */
+  shortReflection: string;
   reflection: string;
+  /** First the one ayah that fits the photo best, then any for the deeper reflection. */
   passages: Passage[];
 };
