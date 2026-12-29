@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { createReflection, ReflectError, MODEL, type ImageInput } from "../lib/reflect.js";
+import { createReflection, PhotoDeclinedError, ReflectError, MODEL, type ImageInput } from "../lib/reflect.js";
 import { assertQuranLoaded } from "../lib/quran.js";
 import { countPhoto, limitStatus, DAILY_LIMIT_PER_PERSON } from "../lib/limit.js";
 
@@ -83,6 +83,10 @@ export async function handleReflect(request: Request, makeClient: () => Anthropi
     const result = await createReflection(makeClient(), { base64, mediaType: mediaType as ImageInput["mediaType"] });
     return json(result);
   } catch (err) {
+    if (err instanceof PhotoDeclinedError) {
+      console.log(err.message);
+      return json({ error: err.userMessage, declined: true }, err.status);
+    }
     if (err instanceof ReflectError) {
       console.error(err.message);
       return json({ error: err.userMessage }, err.status);

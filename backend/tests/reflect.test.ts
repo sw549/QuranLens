@@ -68,6 +68,7 @@ test("lookupPassage returns verified text and rejects bad references", () => {
 test("POST returns verse text from the dataset, not from the model", async () => {
   const { client, calls } = fakeClient([
     {
+      photo_check: "ok",
       scene: "A tree with green leaves.",
       passages: [
         { surah: 14, ayah_start: 24, ayah_end: 25, connection: "A good word is likened to a good tree." },
@@ -90,8 +91,8 @@ test("POST returns verse text from the dataset, not from the model", async () =>
 
 test("retries once when every reference is invalid", async () => {
   const { client, calls } = fakeClient([
-    { scene: "x", passages: [{ surah: 1, ayah_start: 50, ayah_end: 50, connection: "c" }], reflection: "r" },
-    { scene: "x", passages: [{ surah: 55, ayah_start: 13, ayah_end: 13, connection: "c" }], reflection: "r" },
+    { photo_check: "ok", scene: "x", passages: [{ surah: 1, ayah_start: 50, ayah_end: 50, connection: "c" }], reflection: "r" },
+    { photo_check: "ok", scene: "x", passages: [{ surah: 55, ayah_start: 13, ayah_end: 13, connection: "c" }], reflection: "r" },
   ]);
   const res = await handleReflect(req({ imageBase64: "aGVsbG8=" }), () => client);
   assert.equal(res.status, 200);
@@ -101,9 +102,39 @@ test("retries once when every reference is invalid", async () => {
 });
 
 test("gives up after two invalid attempts", async () => {
-  const { client } = fakeClient([{ scene: "x", passages: [], reflection: "r" }]);
+  const { client } = fakeClient([{ photo_check: "ok", scene: "x", passages: [], reflection: "r" }]);
   const res = await handleReflect(req({ imageBase64: "aGVsbG8=" }), () => client);
   assert.equal(res.status, 502);
+});
+
+test("an unsuitable photo never gets verses, even if the model sends some", async () => {
+  for (const photo_check of ["violent", "sexual", "hateful", "disgusting", "self_harm", undefined]) {
+    const { client, calls } = fakeClient([
+      { photo_check, scene: "x", passages: [{ surah: 55, ayah_start: 13, ayah_end: 13, connection: "c" }], reflection: "r" },
+    ]);
+    const res = await handleReflect(req({ imageBase64: "aGVsbG8=" }), () => client);
+    assert.equal(res.status, 422);
+    const body = await res.json();
+    assert.deepEqual(Object.keys(body).sort(), ["declined", "error"]);
+    assert.equal(body.declined, true);
+    assert.match(body.error, photo_check === "self_harm" ? /helpline/ : /choose something else/);
+    assert.equal(calls.length, 1); // no second, paid attempt
+  }
+});
+
+test("a photo the model refuses outright is declined the same way", async () => {
+  const client = {
+    beta: { messages: { create: async () => ({ stop_reason: "refusal", content: [] }) } },
+  } as unknown as Anthropic;
+  const res = await handleReflect(req({ imageBase64: "aGVsbG8=" }), () => client);
+  assert.equal(res.status, 422);
+  assert.equal((await res.json()).declined, true);
+});
+
+test("the photo is judged before verses are chosen", async () => {
+  const { client, calls } = fakeClient([{ photo_check: "violent", scene: "", passages: [], reflection: "" }]);
+  await handleReflect(req({ imageBase64: "aGVsbG8=" }), () => client);
+  assert.equal(Object.keys(calls[0].output_config.format.schema.properties)[0], "photo_check");
 });
 
 test("rejects requests without a photo", async () => {

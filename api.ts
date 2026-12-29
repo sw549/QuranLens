@@ -1,6 +1,9 @@
 import { API_URL } from "./config";
 import type { Reflection } from "./types";
 
+/** The server judged the photo unsuitable, so trying the same one again won't help. */
+export class PhotoDeclinedError extends Error {}
+
 export async function requestReflection(imageBase64: string, signal?: AbortSignal): Promise<Reflection> {
   if (API_URL.includes("YOUR-VERCEL-PROJECT")) {
     throw new Error("The app isn't connected to its server yet. Add the server address in config.ts.");
@@ -17,6 +20,7 @@ export async function requestReflection(imageBase64: string, signal?: AbortSigna
       signal: controller.signal,
     });
     const body = await res.json().catch(() => null);
+    if (body?.declined) throw new PhotoDeclinedError(body.error);
     if (!res.ok) throw new Error(body?.error ?? `The server replied with an error (${res.status}).`);
     return body as Reflection;
   } catch (e) {
