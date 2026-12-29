@@ -28,7 +28,7 @@ export const FONTS = {
 export const TEXT_SIZES = [
   { arabic: 26, english: 17 },
   { arabic: 30, english: 18 },
-  { arabic: 34, english: 19 },
+  { arabic: 32, english: 19 },
   { arabic: 40, english: 21 },
   { arabic: 46, english: 24 },
 ];
