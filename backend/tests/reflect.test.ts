@@ -165,7 +165,7 @@ test("a badly pasted API key gets a clear message", async () => {
   }
 });
 
-test("one ayah comes first, and the deeper reflection stays under a minute", async () => {
+test("one ayah comes first, and the deeper reflection stays within its reading time", async () => {
   const p = (surah: number, ayah_start: number, ayah_end: number) => ({ surah, ayah_start, ayah_end, connection: "c" });
   const refs = async (more_passages: unknown[], words = 100) => {
     const reflection = "word ".repeat(words);
@@ -177,8 +177,8 @@ test("one ayah comes first, and the deeper reflection stays under a minute", asy
   };
   assert.deepEqual(await refs([]), ["16:78"]);
   assert.deepEqual(await refs([p(75, 3, 4), p(80, 24, 27)]), ["16:78", "75:3-4", "80:24-27"]); // many short ayahs fit
-  assert.deepEqual(await refs([p(75, 3, 4), p(6, 99, 99)]), ["16:78", "75:3-4"]); // over: the last goes, whole
+  assert.deepEqual(await refs([p(75, 3, 4), p(6, 99, 99)], 200), ["16:78", "75:3-4"]); // over: the last goes, whole
   assert.deepEqual(await refs([p(2, 282, 282)]), ["16:78"]); // longest ayah in the Quran
-  assert.deepEqual(await refs([p(75, 3, 4)], 190), ["16:78"]); // the reflection itself counts
+  assert.deepEqual(await refs([p(75, 3, 4)], 290), ["16:78"]); // the reflection itself counts
   assert.deepEqual(await refs([p(16, 77, 78), p(75, 3, 4)]), ["16:78", "75:3-4"]); // repeats the best ayah
 });

@@ -5,9 +5,9 @@ export const MODEL = "claude-opus-5-5";
 
 /**
  * The most English words in the deeper reflection: the text, the extra verses and the line under each.
- * About a minute at an ordinary reading pace. The Arabic isn't counted.
+ * A minute and a half at an ordinary pace of 200 words a minute. The Arabic isn't counted.
  */
-export const MAX_DEEPER_WORDS = 200;
+export const MAX_DEEPER_WORDS = 300;
 const MAX_MORE_PASSAGES = 2;
 
 export type ReflectionResult = {
@@ -58,9 +58,9 @@ If the photo is ok, your job:
    a. It connects to what is really in the photo. For a potted plant, an ayah about Allah bringing plants out of the earth is better than a general one about gratitude.
    b. Its meaning is clear and complete on its own. Never choose an ayah that needs the one before or after it to be understood properly.
    c. It gives the reader something to reflect on. Between two good matches, choose the one that speaks more to the heart. If they are still equal, choose the shorter one.
-3. Choose up to ${MAX_MORE_PASSAGES} more passages for people who want to go deeper (more_passages), the best fit first. A passage is one ayah, or a run of consecutive ayahs that need each other to be understood. Everything in the deeper part must take less than a minute to read, so together these passages should have no more than about 60 words in English translation. Several short ayahs are fine. Do not repeat the best ayah. One passage, or none, is fine if nothing else truly fits.
+3. Choose up to ${MAX_MORE_PASSAGES} more passages for people who want to go deeper (more_passages), the best fit first. A passage is one ayah, or a run of consecutive ayahs that need each other to be understood. Everything in the deeper part must take less than a minute and a half to read. That is a maximum, not a target. Together these passages should have no more than about 100 words in English translation. Several short ayahs are fine. Do not repeat the best ayah. One passage, or none, is fine if nothing else truly fits.
 4. Write a short reflection of 2 or 3 sentences (about 25 to 45 words) on the best ayah and this photo only. It must stand on its own and leave the reader with one deep, sincere thought. It is not a summary of the longer reflection.
-5. Write a longer, warm reflection (about 80 to 110 words) connecting what they see to all the ayahs you chose, for people who want to go deeper. Do not repeat sentences from the short one.
+5. Write a longer, warm reflection (about 80 to 150 words) connecting what they see to all the ayahs you chose, for people who want to go deeper. Do not repeat sentences from the short one.
 
 Rules for choosing verses:
 - Give verses as surah and ayah numbers only.
@@ -102,7 +102,7 @@ const OUTPUT_SCHEMA = {
     },
     more_passages: {
       type: "array",
-      description: `At most ${MAX_MORE_PASSAGES} more passages, the best fit first, with about 60 English words in total. Can be empty.`,
+      description: `At most ${MAX_MORE_PASSAGES} more passages, the best fit first, with about 100 English words in total. Can be empty.`,
       items: {
         type: "object",
         additionalProperties: false,
@@ -116,7 +116,7 @@ const OUTPUT_SCHEMA = {
       },
     },
     short_reflection: { type: "string", description: "2 or 3 sentences, 25 to 45 words, on the best ayah and the photo only." },
-    reflection: { type: "string", description: "The longer reflection, 80 to 110 words, citing verses only by reference." },
+    reflection: { type: "string", description: "The longer reflection, 80 to 150 words, citing verses only by reference." },
   },
 } as const;
 
@@ -157,7 +157,7 @@ export async function createReflection(client: Anthropic, image: ImageInput): Pr
       const repeated = passages.some((q) => q.surahNumber === p.surah && q.ayahStart <= p.ayah_end && p.ayah_start <= q.ayahEnd);
       if (found && !repeated) passages.push({ ...found, connection: p.connection });
     }
-    // Too long to read in a minute: leave out whole passages, the weakest fit first. Never cut one short.
+    // Too long to read in the time allowed: leave out whole passages, the weakest fit first. Never cut one short.
     while (passages.length > 1 && deeperWords(reflection, passages.slice(1)) > MAX_DEEPER_WORDS) passages.pop();
     return { scene, shortReflection: output.short_reflection, reflection, passages };
   }
