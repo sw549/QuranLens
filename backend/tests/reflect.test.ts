@@ -62,7 +62,6 @@ test("lookupPassage returns verified text and rejects bad references", () => {
   assert.equal(lookupPassage(115, 1, 1), null);
   assert.equal(lookupPassage(0, 1, 1), null);
   assert.equal(lookupPassage(2, 10, 9), null);
-  assert.equal(lookupPassage(2, 1, 4), null); // too long
 });
 
 test("POST returns verse text from the dataset, not from the model", async () => {
@@ -166,18 +165,20 @@ test("a badly pasted API key gets a clear message", async () => {
   }
 });
 
-test("one ayah comes first, and a photo never brings up more than 3 in total", async () => {
+test("one ayah comes first, and the deeper reflection stays under a minute", async () => {
   const p = (surah: number, ayah_start: number, ayah_end: number) => ({ surah, ayah_start, ayah_end, connection: "c" });
-  const refs = async (more_passages: unknown[]) => {
+  const refs = async (more_passages: unknown[], words = 100) => {
+    const reflection = "word ".repeat(words);
     const { client } = fakeClient([
-      { photo_check: "ok", scene: "x", best_ayah: { surah: 26, ayah: 7, connection: "c" }, more_passages, short_reflection: "s", reflection: "r" },
+      { photo_check: "ok", scene: "x", best_ayah: { surah: 16, ayah: 78, connection: "c" }, more_passages, short_reflection: "s", reflection },
     ]);
     const body = await (await handleReflect(req({ imageBase64: "aGVsbG8=" }), () => client)).json();
     return body.passages.map((x: { reference: string }) => x.reference);
   };
-  assert.deepEqual(await refs([]), ["26:7"]);
-  assert.deepEqual(await refs([p(50, 7, 8), p(6, 99, 99)]), ["26:7", "50:7-8"]);
-  assert.deepEqual(await refs([p(6, 99, 99), p(50, 7, 8), p(55, 13, 13), p(2, 164, 164)]), ["26:7", "6:99", "55:13"]);
-  assert.deepEqual(await refs([p(55, 10, 12), p(6, 99, 99)]), ["26:7", "6:99"]); // too long, so left out whole
-  assert.deepEqual(await refs([p(26, 7, 8), p(6, 99, 99)]), ["26:7", "6:99"]); // repeats the best ayah
+  assert.deepEqual(await refs([]), ["16:78"]);
+  assert.deepEqual(await refs([p(75, 3, 4), p(80, 24, 27)]), ["16:78", "75:3-4", "80:24-27"]); // many short ayahs fit
+  assert.deepEqual(await refs([p(75, 3, 4), p(6, 99, 99)]), ["16:78", "75:3-4"]); // over: the last goes, whole
+  assert.deepEqual(await refs([p(2, 282, 282)]), ["16:78"]); // longest ayah in the Quran
+  assert.deepEqual(await refs([p(75, 3, 4)], 190), ["16:78"]); // the reflection itself counts
+  assert.deepEqual(await refs([p(16, 77, 78), p(75, 3, 4)]), ["16:78", "75:3-4"]); // repeats the best ayah
 });
