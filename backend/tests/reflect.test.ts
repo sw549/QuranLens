@@ -39,23 +39,29 @@ test("verse text loads whatever the working directory is", () => {
 });
 
 test("every English verse is exactly the Saheeh International text", () => {
-  const source: string[] = saheehInternational();
-  let next = 0;
+  const source: Map<string, string> = saheehInternational();
+  let count = 0;
   for (let surah = 1; surah <= 114; surah++) {
     for (let ayah = 1; ; ayah++) {
       const passage = lookupPassage(surah, ayah, ayah);
       if (!passage) break;
-      assert.equal(passage.verses[0].english, source[next++], passage.reference);
+      assert.equal(passage.verses[0].english, source.get(passage.reference), passage.reference);
+      count++;
     }
   }
-  assert.equal(next, 6236);
+  assert.equal(count, 6236);
+});
+
+test("the corrected Arabic marks are in place", () => {
+  assert.match(lookupPassage(2, 72, 72)!.verses[0].arabic, /\u0631\u064e\u0670\u0621\u06e1\u062a/);
+  assert.match(lookupPassage(52, 37, 37)!.verses[0].arabic, /\u0635\u06e3\u064e/);
 });
 
 test("lookupPassage returns verified text and rejects bad references", () => {
   const p = lookupPassage(2, 255, 255)!;
   assert.equal(p.reference, "2:255");
   assert.equal(p.surahTransliteration, "Al-Baqarah");
-  assert.match(p.verses[0].english, /^Allah - there is no deity except Him, the Ever-Living/);
+  assert.match(p.verses[0].english, /^Allāh - there is no deity except Him, the Ever-Living/);
   assert.equal(lookupPassage(94, 5, 6)!.reference, "94:5-6");
   assert.equal(lookupPassage(1, 7, 7)!.verses.length, 1);
   assert.equal(lookupPassage(1, 8, 8), null); // Al-Fatiha has 7 ayahs
