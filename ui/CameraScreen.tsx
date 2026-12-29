@@ -2,8 +2,8 @@ import { useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { CameraView } from "expo-camera";
 import * as Haptics from "expo-haptics";
-import * as ImagePicker from "expo-image-picker";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { pickPhoto, saveToGallery } from "../photos";
 import { RoundButton } from "./controls";
 import { Shamsa } from "./Shamsa";
 import { StarryGround } from "./StarryGround";
@@ -23,6 +23,7 @@ export function CameraScreen({ onPhoto, onError }: Props) {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
     try {
       const photo = await cameraRef.current.takePictureAsync({ quality: 0.8, shutterSound: false });
+      void saveToGallery(photo.uri);
       onPhoto(photo.uri);
     } catch {
       onError("The camera couldn't take that photo.");
@@ -33,8 +34,8 @@ export function CameraScreen({ onPhoto, onError }: Props) {
     if (busy) return;
     setBusy(true);
     try {
-      const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: "images" });
-      if (!picked.canceled && picked.assets[0]) onPhoto(picked.assets[0].uri);
+      const uri = await pickPhoto();
+      if (uri) onPhoto(uri);
       else setBusy(false);
     } catch {
       onError("Couldn't open that photo.");

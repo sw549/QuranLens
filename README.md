@@ -16,6 +16,7 @@ Point your phone's camera at anything, tap **Go**, and receive a reflection from
 | --- | --- |
 | `App.tsx` | Moves between the screens and handles each photo |
 | `ui/` | The screens. `theme.ts` holds the colours, fonts and reading sizes |
+| `photos.ts` | Opens the phone's photo picker, and saves photos taken in the app to the gallery |
 | `api.ts`, `config.ts` | Sends the photo to the server. `config.ts` holds the server address |
 | `eas.json` | Settings for building an installable Android app in Expo's cloud |
 | `backend/api/reflect.ts` | The server endpoint (`POST /api/reflect`, `GET` for a health check) |
@@ -29,6 +30,9 @@ Point your phone's camera at anything, tap **Go**, and receive a reflection from
 - Verses never sit on top of the photo, because a photo can show something unfitting, such as a toilet.
 - Results open with one ayah and a short reflection. "Read the deeper reflection" opens the rest on the same page: each further passage with its own short reflection, then one reflection that joins them all.
 - The starter page shows every time the app opens.
+- The phone asks for the camera when the person first taps "Take a photo", not at install. Anyone who says no can still choose a photo from their gallery.
+- The app never asks to look through the gallery. The phone's own picker hands over only the chosen photo, and Google Play restricts wider access, so `app.json` blocks those permissions.
+- Photos taken in the app are saved to the phone's gallery. Photos chosen from the gallery are not saved again.
 - The Arabic font is Scheherazade New because it has every mark used in `quran.json`. Check that before changing it: Amiri Quran, for example, is missing one that 1,241 verses use.
 
 ## Setup

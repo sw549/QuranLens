@@ -19,7 +19,13 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.sw549.quranlens"
+      "package": "com.sw549.quranlens",
+      "blockedPermissions": [
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -47,6 +53,14 @@
         {
           "photosPermission": "QuranLens opens your photos so you can choose one to reflect on.",
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "QuranLens opens your photos so you can choose one to reflect on.",
+          "savePhotosPermission": "QuranLens saves the photos you take to your photo library.",
+          "granularPermissions": []
         }
       ]
     ],

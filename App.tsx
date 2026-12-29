@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { BackHandler, View } from "react-native";
+import { AppState, BackHandler, View } from "react-native";
 import { Alegreya_400Regular } from "@expo-google-fonts/alegreya/400Regular";
 import { Alegreya_500Medium } from "@expo-google-fonts/alegreya/500Medium";
 import { AlegreyaSans_500Medium } from "@expo-google-fonts/alegreya-sans/500Medium";
@@ -12,6 +12,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { PhotoDeclinedError, requestReflection } from "./api";
+import { pickPhoto } from "./photos";
 import type { Reflection } from "./types";
 import { CameraScreen } from "./ui/CameraScreen";
 import { ResultScreen } from "./ui/ResultScreen";
@@ -36,15 +37,31 @@ export default function App() {
     AlegreyaSans_700Bold,
     ScheherazadeNew_500Medium,
   });
-  const [permission, requestPermission] = useCameraPermissions();
+  const [permission, requestPermission, checkPermission] = useCameraPermissions();
   // The starter page opens the app every time, even once the camera is allowed.
   const [started, setStarted] = useState(false);
+  // A photo chosen on the starter page by someone who has not allowed the camera.
+  const [chosenPhoto, setChosenPhoto] = useState<string | null>(null);
   const ready = (fontsLoaded || !!fontError) && !!permission;
 
   async function start() {
     const granted = permission?.granted || (await requestPermission()).granted;
     if (granted) setStarted(true);
   }
+
+  async function choosePhoto() {
+    // If the picker can't open, the person simply stays on the starter page.
+    const uri = await pickPhoto().catch(() => null);
+    if (uri) setChosenPhoto(uri);
+  }
+
+  // Notice when the person comes back from the phone's settings having allowed the camera.
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") checkPermission().catch(() => {});
+    });
+    return () => sub.remove();
+  }, [checkPermission]);
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
@@ -55,17 +72,28 @@ export default function App() {
       <StatusBar style="light" />
       {!ready ? (
         <View style={shared.lapisScreen} />
+      ) : chosenPhoto ? (
+        <Main firstPhoto={chosenPhoto} onLeave={() => setChosenPhoto(null)} />
       ) : started && permission.granted ? (
         <Main />
       ) : (
-        <WelcomeScreen canUseCamera={permission.granted || permission.canAskAgain} onStart={start} />
+        <WelcomeScreen permission={permission} onStart={start} onChoosePhoto={choosePhoto} />
       )}
     </SafeAreaProvider>
   );
 }
 
-function Main() {
-  const [state, setState] = useState<State>({ kind: "camera" });
+type MainProps = {
+  /** Start with this photo instead of the camera. */
+  firstPhoto?: string;
+  /** Where to go instead of the camera, for someone who has not allowed it. */
+  onLeave?: () => void;
+};
+
+function Main({ firstPhoto, onLeave }: MainProps) {
+  const [state, setState] = useState<State>(
+    firstPhoto ? { kind: "loading", photoUri: firstPhoto } : { kind: "camera" },
+  );
   // The request in progress. Leaving the loading screen aborts it, and its late answer is ignored.
   const request = useRef<AbortController | null>(null);
 
@@ -91,8 +119,13 @@ function Main() {
 
   function backToCamera() {
     request.current?.abort();
-    setState({ kind: "camera" });
+    if (onLeave) onLeave();
+    else setState({ kind: "camera" });
   }
+
+  useEffect(() => {
+    if (firstPhoto) reflectOn(firstPhoto);
+  }, [firstPhoto]);
 
   // Android's back gesture returns to the camera instead of closing the app.
   const onCamera = state.kind === "camera";
