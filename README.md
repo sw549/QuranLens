@@ -30,7 +30,7 @@ Point your phone's camera at anything, tap **Go**, and receive a reflection from
 - Verses never sit on top of the photo, because a photo can show something unfitting, such as a toilet.
 - Results open with one ayah and a short reflection. "Read the deeper reflection" opens the rest on the same page: each further passage with its own short reflection, then one reflection that joins them all.
 - The starter page shows every time the app opens.
-- The phone asks for the camera when the person first taps "Take a photo", not at install. Anyone who says no can still choose a photo from their gallery.
+- The phone asks for the camera when the person first taps "Take a photo", not at install. The starter page carries no note about it, by choice: it stays free of instructions.
 - The app never asks to look through the gallery. The phone's own picker hands over only the chosen photo, and Google Play restricts wider access, so `app.json` blocks those permissions.
 - Photos taken in the app are saved to the phone's gallery. Photos chosen from the gallery are not saved again.
 - The Arabic font is Scheherazade New because it has every mark used in `quran.json`. Check that before changing it: Amiri Quran, for example, is missing one that 1,241 verses use.
