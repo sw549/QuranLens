@@ -6,6 +6,7 @@ import * as ImagePicker from "expo-image-picker";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { RoundButton } from "./controls";
 import { Shamsa } from "./Shamsa";
+import { StarryGround } from "./StarryGround";
 import { COLORS, FONTS, shared } from "./theme";
 
 type Props = { onPhoto: (uri: string) => void; onError: (message: string) => void };
@@ -42,6 +43,7 @@ export function CameraScreen({ onPhoto, onError }: Props) {
 
   return (
     <SafeAreaView style={shared.lapisScreen}>
+      <StarryGround glowAt={0.88} />
       <Text style={styles.name} maxFontSizeMultiplier={1.3}>
         QuranLens
       </Text>
