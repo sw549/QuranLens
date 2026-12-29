@@ -4,6 +4,7 @@
 
 - Arabic: Uthmani script from [The Noble Qur'an Encyclopedia](https://quranenc.com/en/home), and the surah
   names, via [`quran-json@3.1.2`](https://github.com/risan/quran-json) (CC BY 4.0, by Risan Bagja Pradana).
+  The build corrects marks in two words, 2:72 and 52:37, to match the King Fahd Complex text (Hafs v3.0).
 - English: Saheeh International and no other translation, via the `en.sahih` edition in
   [`@faha1999/al-quran-database@2.2.0`](https://github.com/faha1999/al-quran-database).
 

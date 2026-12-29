@@ -51,6 +51,11 @@ test("every English verse is exactly the Saheeh International text", () => {
   assert.equal(next, 6236);
 });
 
+test("the corrected Arabic marks are in place", () => {
+  assert.match(lookupPassage(2, 72, 72)!.verses[0].arabic, /\u0631\u064e\u0670\u0621\u06e1\u062a/);
+  assert.match(lookupPassage(52, 37, 37)!.verses[0].arabic, /\u0635\u06e3\u064e/);
+});
+
 test("lookupPassage returns verified text and rejects bad references", () => {
   const p = lookupPassage(2, 255, 255)!;
   assert.equal(p.reference, "2:255");
