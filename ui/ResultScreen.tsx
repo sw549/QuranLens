@@ -10,27 +10,30 @@ import { COLORS, DEFAULT_TEXT_SIZE, FONTS, TEXT_SIZES } from "./theme";
 const SIZE_KEY = "textSize";
 /** Empty space under the last line, where the star pattern closes the page. */
 const PAGE_END = 96;
+const PHOTO_MARGIN = 16;
 
-type Props = { photoUri: string; data: Reflection; onNewPhoto: () => void };
+/** photoAspect is the photo's width divided by its height. */
+type Props = { photoUri: string; photoAspect: number; data: Reflection; onNewPhoto: () => void };
 
-export function ResultScreen({ photoUri, data, onNewPhoto }: Props) {
+export function ResultScreen({ photoUri, photoAspect, data, onNewPhoto }: Props) {
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const [sizeIndex, setSizeIndex] = useTextSize();
   const [sizing, setSizing] = useState(false);
   const [deeper, setDeeper] = useState(false);
   const size = TEXT_SIZES[sizeIndex];
-  const prose = [styles.prose, { fontSize: size.english, lineHeight: size.english * 1.5 }];
+  const prose = [styles.prose, { fontSize: size.reflection, lineHeight: size.reflection * 1.5 }];
   // The server puts the one ayah that fits the photo best first.
   const [best, ...others] = data.passages;
-  const photoHeight = Math.round(height * 0.18);
+  // The whole photo always shows, never cropped: as large as fits the page width and part of its height.
+  const photoWidth = Math.min(width - 2 * PHOTO_MARGIN, height * 0.4 * photoAspect);
 
   return (
     <View style={styles.screen}>
       {/* Keeps the clock and battery readable however white the photo is. */}
       <View style={{ height: insets.top, backgroundColor: COLORS.lapis }} />
       <ScrollView contentContainerStyle={styles.page}>
-        <Image source={{ uri: photoUri }} style={{ width: "100%", height: photoHeight }} accessibilityLabel="Your photo" />
+        <Image source={{ uri: photoUri }} style={[styles.photo, { width: photoWidth, height: photoWidth / photoAspect }]} accessibilityLabel="Your photo" />
         <Text style={styles.scene}>{data.scene}</Text>
 
         <PassageView passage={best} size={size} />
@@ -124,7 +127,7 @@ function PassageView({ passage: p, size }: { passage: Passage; size: (typeof TEX
           <Text selectable style={[styles.arabic, { fontSize: size.arabic, lineHeight: size.arabic * 1.95 }]}>
             {v.arabic} <Text style={styles.ayahMark}>{ayahMark(v.ayah)}</Text>
           </Text>
-          <Text selectable style={[styles.english, { fontSize: size.english, lineHeight: size.english * 1.45 }]}>
+          <Text selectable style={[styles.english, { fontSize: size.translation, lineHeight: size.translation * 1.4 }]}>
             {p.verses.length > 1 && <Text style={styles.ayahNumber}>{v.ayah} </Text>}
             {v.english}
           </Text>
@@ -177,6 +180,7 @@ function useTextSize() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.paper },
   page: { paddingBottom: PAGE_END },
+  photo: { alignSelf: "center", marginTop: PHOTO_MARGIN, borderRadius: 16 },
   scene: {
     fontFamily: FONTS.serifMedium,
     fontSize: 22,
