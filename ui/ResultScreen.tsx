@@ -22,7 +22,7 @@ export function ResultScreen({ photoUri, photoAspect, data, onNewPhoto }: Props)
   const [sizing, setSizing] = useState(false);
   const [deeper, setDeeper] = useState(false);
   const size = TEXT_SIZES[sizeIndex];
-  const prose = [styles.prose, { fontSize: size.reflection, lineHeight: size.reflection * 1.5 }];
+  const prose = [styles.prose, { fontSize: size.english, lineHeight: size.english * 1.45 }];
   // The server puts the one ayah that fits the photo best first.
   const [best, ...others] = data.passages;
   // The whole photo always shows, never cropped: as large as fits the page width and part of its height.
@@ -34,7 +34,7 @@ export function ResultScreen({ photoUri, photoAspect, data, onNewPhoto }: Props)
       <View style={{ height: insets.top, backgroundColor: COLORS.lapis }} />
       <ScrollView contentContainerStyle={styles.page}>
         <Image source={{ uri: photoUri }} style={[styles.photo, { width: photoWidth, height: photoWidth / photoAspect }]} accessibilityLabel="Your photo" />
-        <Text style={styles.scene}>{data.scene}</Text>
+        <Text style={[styles.scene, { fontSize: size.english, lineHeight: size.english * 1.3 }]}>{data.scene}</Text>
 
         <PassageView passage={best} size={size} />
         <Text selectable style={[prose, styles.short]}>
@@ -59,7 +59,7 @@ export function ResultScreen({ photoUri, photoAspect, data, onNewPhoto }: Props)
                 </Text>
               </View>
             ))}
-            <Text style={styles.heading} accessibilityRole="header">
+            <Text style={[styles.heading, { fontSize: size.english + 3, lineHeight: (size.english + 3) * 1.28 }]} accessibilityRole="header">
               Deeper reflection
             </Text>
             <Text selectable style={[prose, styles.long]}>
@@ -127,7 +127,7 @@ function PassageView({ passage: p, size }: { passage: Passage; size: (typeof TEX
           <Text selectable style={[styles.arabic, { fontSize: size.arabic, lineHeight: size.arabic * 1.95 }]}>
             {v.arabic} <Text style={styles.ayahMark}>{ayahMark(v.ayah)}</Text>
           </Text>
-          <Text selectable style={[styles.english, { fontSize: size.translation, lineHeight: size.translation * 1.4 }]}>
+          <Text selectable style={[styles.english, { fontSize: size.english, lineHeight: size.english * 1.4 }]}>
             {p.verses.length > 1 && <Text style={styles.ayahNumber}>{v.ayah} </Text>}
             {v.english}
           </Text>
@@ -183,8 +183,6 @@ const styles = StyleSheet.create({
   photo: { alignSelf: "center", marginTop: PHOTO_MARGIN, borderRadius: 16 },
   scene: {
     fontFamily: FONTS.serifMedium,
-    fontSize: 22,
-    lineHeight: 28,
     color: COLORS.ink,
     paddingHorizontal: 22,
     paddingTop: 14,
@@ -205,7 +203,7 @@ const styles = StyleSheet.create({
   long: { paddingBottom: 26 },
   connection: { paddingTop: 14, paddingBottom: 26 },
   more: { paddingHorizontal: 22, paddingTop: 16, paddingBottom: 26 },
-  heading: { fontFamily: FONTS.serifMedium, fontSize: 25, lineHeight: 32, color: COLORS.ink, paddingHorizontal: 22, marginBottom: 10 },
+  heading: { fontFamily: FONTS.serifMedium, color: COLORS.ink, paddingHorizontal: 22, marginBottom: 10 },
   footnote: { fontFamily: FONTS.sans, fontSize: 15, lineHeight: 21, color: COLORS.inkSoft, paddingHorizontal: 22 },
   bar: { backgroundColor: COLORS.paper, borderTopWidth: 1, borderTopColor: COLORS.line, paddingTop: 12, paddingHorizontal: 16 },
   barRow: { flexDirection: "row", alignItems: "center", gap: 12 },

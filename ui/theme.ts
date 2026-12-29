@@ -24,13 +24,13 @@ export const FONTS = {
   sansBold: "AlegreyaSans_700Bold",
 };
 
-/** Reading sizes the person can step through on the results screen. The translation is larger than the reflections, and at the default size matches the photo description (22). */
+/** Reading sizes the person can step through on the results screen. All the English (photo description, translation and reflections) shares one size. */
 export const TEXT_SIZES = [
-  { arabic: 26, translation: 18, reflection: 17 },
-  { arabic: 30, translation: 20, reflection: 18 },
-  { arabic: 32, translation: 22, reflection: 19 },
-  { arabic: 40, translation: 24, reflection: 21 },
-  { arabic: 46, translation: 27, reflection: 24 },
+  { arabic: 26, english: 18 },
+  { arabic: 30, english: 20 },
+  { arabic: 32, english: 22 },
+  { arabic: 40, english: 24 },
+  { arabic: 46, english: 27 },
 ];
 export const DEFAULT_TEXT_SIZE = 2;
 
