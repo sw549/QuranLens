@@ -4,7 +4,7 @@ import { lookupPassage, type VersePassage } from "./quran.js";
 export const MODEL = "claude-opus-5-5";
 
 /**
- * The most English words in the deeper reflection: the text, the extra verses and the line under each.
+ * The most English words in the deeper reflection: the closing text, the extra verses and the short reflection under each.
  * A minute and a half at an ordinary pace of 200 words a minute. The Arabic isn't counted.
  */
 export const MAX_DEEPER_WORDS = 300;
@@ -60,7 +60,8 @@ If the photo is ok, your job:
    c. It gives the reader something to reflect on. Between two good matches, choose the one that speaks more to the heart. If they are still equal, choose the shorter one.
 3. Choose up to ${MAX_MORE_PASSAGES} more passages for people who want to go deeper (more_passages), the best fit first. A passage is one ayah, or a run of consecutive ayahs that need each other to be understood. Everything in the deeper part must take less than a minute and a half to read. That is a maximum, not a target. Together these passages should have no more than about 100 words in English translation. Several short ayahs are fine. Do not repeat the best ayah. One passage, or none, is fine if nothing else truly fits.
 4. Write a short reflection of 2 or 3 sentences (about 25 to 45 words) on the best ayah and this photo only. It must stand on its own and leave the reader with one deep, sincere thought. It is not a summary of the longer reflection.
-5. Write a longer, warm reflection (about 80 to 150 words) connecting what they see to all the ayahs you chose, for people who want to go deeper. Do not repeat sentences from the short one.
+5. For each of the other passages, write its own short reflection (its connection) of 1 or 2 sentences (about 15 to 30 words). It is shown right under that passage, so write it about that passage and the photo.
+6. Write a deeper, warm closing reflection (about 80 to 130 words). It is read last, after all the passages and their short reflections. Join all the ayahs you chose, including the best one, into one thought about what they see. Do not repeat sentences from the short ones.
 
 Rules for choosing verses:
 - Give verses as surah and ayah numbers only.
@@ -68,16 +69,12 @@ Rules for choosing verses:
 - Respect each verse's context. Do not attach verses about punishment, war, or specific legal rulings to an everyday photo unless the connection is clearly appropriate.
 - Prefer verses whose meaning genuinely fits: signs in creation, gratitude, patience, mercy, provision, reflection, and so on.
 
-Rules for both reflections:
+Rules for all the reflections:
 - Never quote, paraphrase, or translate verse text yourself, in Arabic or English. Refer to verses by reference only, for example "(2:255)". The app displays the verified wording.
 - Be humble and gentle. Offer a reflection, not a ruling or a fatwa, and do not claim certainty about what Allah intends.
 - If the photo is unclear, reflect on what you can reasonably see.
 - Plain language, no headings or bullet points.`;
 
-const CONNECTION = {
-  type: "string",
-  description: "One sentence on how this relates to the photo. Do not quote, paraphrase or translate the verse.",
-} as const;
 const SURAH = { type: "integer", description: "Surah number, 1 to 114." } as const;
 
 const OUTPUT_SCHEMA = {
@@ -95,7 +92,7 @@ const OUTPUT_SCHEMA = {
           type: "object",
           additionalProperties: false,
           required: ["surah", "ayah", "connection"],
-          properties: { surah: SURAH, ayah: { type: "integer" }, connection: CONNECTION },
+          properties: { surah: SURAH, ayah: { type: "integer" }, connection: { type: "string", description: "One sentence on how it relates to the photo." } },
         },
         { type: "null" },
       ],
@@ -111,12 +108,12 @@ const OUTPUT_SCHEMA = {
           surah: SURAH,
           ayah_start: { type: "integer" },
           ayah_end: { type: "integer", description: "Same as ayah_start for a single ayah." },
-          connection: CONNECTION,
+          connection: { type: "string", description: "Its own short reflection, 1 or 2 sentences, 15 to 30 words." },
         },
       },
     },
     short_reflection: { type: "string", description: "2 or 3 sentences, 25 to 45 words, on the best ayah and the photo only." },
-    reflection: { type: "string", description: "The longer reflection, 80 to 150 words, citing verses only by reference." },
+    reflection: { type: "string", description: "The closing reflection joining all the ayahs, 80 to 130 words, citing verses only by reference." },
   },
 } as const;
 

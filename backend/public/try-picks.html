@@ -66,9 +66,13 @@
       ayah(card, body.passages[0]);
       add(card, "div", body.shortReflection);
       const more = add(card, "details");
-      add(more, "summary", "Deeper reflection");
+      add(more, "summary", "Read the deeper reflection");
+      for (const p of body.passages.slice(1)) {
+        ayah(more, p);
+        add(more, "div", p.connection);
+      }
+      add(more, "h3", "Deeper reflection");
       add(more, "div", body.reflection, "long");
-      body.passages.slice(1).forEach((p) => ayah(more, p));
     } catch (e) {
       add(card, "p", e.message || "This photo didn't work.");
     }

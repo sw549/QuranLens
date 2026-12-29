@@ -48,17 +48,6 @@ export function ResultScreen({ photoUri, data, onNewPhoto }: Props) {
 
         {deeper && (
           <View>
-            <Text style={styles.heading} accessibilityRole="header">
-              Deeper reflection
-            </Text>
-            <Text selectable style={[prose, styles.long]}>
-              {data.reflection}
-            </Text>
-            {others.length > 0 && (
-              <Text style={styles.heading} accessibilityRole="header">
-                {others.length === 1 ? "Another passage" : "More passages"}
-              </Text>
-            )}
             {others.map((p) => (
               <View key={p.reference}>
                 <PassageView passage={p} size={size} />
@@ -67,6 +56,12 @@ export function ResultScreen({ photoUri, data, onNewPhoto }: Props) {
                 </Text>
               </View>
             ))}
+            <Text style={styles.heading} accessibilityRole="header">
+              Deeper reflection
+            </Text>
+            <Text selectable style={[prose, styles.long]}>
+              {data.reflection}
+            </Text>
           </View>
         )}
         <Text style={styles.footnote}>
@@ -103,7 +98,7 @@ export function ResultScreen({ photoUri, data, onNewPhoto }: Props) {
             tone="paper"
             icon="share"
             label="Share the verses and reflection"
-            onPress={() => (deeper ? shareResult(data.passages, data.reflection) : shareResult([best], data.shortReflection))}
+            onPress={() => shareResult(data, deeper)}
           />
         </View>
       </View>
@@ -144,16 +139,22 @@ function ayahMark(n: number) {
   return "\u06DD" + String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
 }
 
-/** The reflection goes last under its own label, so nobody takes the AI's words for Quran text. */
-function shareResult(passages: Passage[], reflection: string) {
-  const verses = passages
-    .map((p) => {
-      const arabic = p.verses.map((v) => v.arabic).join("\n");
-      const english = p.verses.map((v) => v.english).join(" ");
-      return `${arabic}\n\n${english}\n\nQuran ${p.reference} (${p.surahTransliteration}), Saheeh International`;
-    })
-    .join("\n\n\n");
-  Share.share({ message: `${verses}\n\n\nReflection (written by AI in the QuranLens app)\n\n${reflection}` }).catch(() => {});
+const BY_AI = "(written by AI in the QuranLens app)";
+
+/** Shares what is showing, in the same order. Every reflection is labelled, so nobody takes the AI's words for Quran text. */
+function shareResult({ passages: [best, ...others], shortReflection, reflection }: Reflection, deeper: boolean) {
+  const parts = [verseText(best), `Reflection ${BY_AI}\n\n${shortReflection}`];
+  if (deeper) {
+    for (const p of others) parts.push(verseText(p), `Reflection ${BY_AI}\n\n${p.connection}`);
+    parts.push(`Deeper reflection ${BY_AI}\n\n${reflection}`);
+  }
+  Share.share({ message: parts.join("\n\n\n") }).catch(() => {});
+}
+
+function verseText(p: Passage) {
+  const arabic = p.verses.map((v) => v.arabic).join("\n");
+  const english = p.verses.map((v) => v.english).join(" ");
+  return `${arabic}\n\n${english}\n\nQuran ${p.reference} (${p.surahTransliteration}), Saheeh International`;
 }
 
 function useTextSize() {
