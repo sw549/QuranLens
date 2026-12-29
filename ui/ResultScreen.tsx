@@ -10,14 +10,20 @@ import { COLORS, DEFAULT_TEXT_SIZE, FONTS, TEXT_SIZES } from "./theme";
 const SIZE_KEY = "textSize";
 /** Empty space under the last line, where the star pattern closes the page. */
 const PAGE_END = 96;
-const PHOTO_MARGIN = 16;
+/** The same side margin as the blue verse cards, so their edges line up. */
+const PHOTO_MARGIN = 8;
+/** The photo never gets shorter than this share of the screen, even if that pushes the verse down. */
+const MIN_PHOTO_SHARE = 1 / 3;
+const PASSAGE_PADDING = 16;
+const VERSE_GAP = 10;
+const ARABIC_LINE = 1.95;
 
 /** photoAspect is the photo's width divided by its height. */
 type Props = { photoUri: string; photoAspect: number; data: Reflection; onNewPhoto: () => void };
 
 export function ResultScreen({ photoUri, photoAspect, data, onNewPhoto }: Props) {
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
   const [sizeIndex, setSizeIndex] = useTextSize();
   const [sizing, setSizing] = useState(false);
   const [deeper, setDeeper] = useState(false);
@@ -25,18 +31,36 @@ export function ResultScreen({ photoUri, photoAspect, data, onNewPhoto }: Props)
   const prose = [styles.prose, { fontSize: size.english, lineHeight: size.english * 1.45 }];
   // The server puts the one ayah that fits the photo best first.
   const [best, ...others] = data.passages;
-  // The whole photo always shows, never cropped: as large as fits the page width and part of its height.
-  const photoWidth = Math.min(width - 2 * PHOTO_MARGIN, height * 0.4 * photoAspect);
+  // The whole photo always shows, never cropped: as large as it can be while the first line of the verse
+  // still shows without scrolling. The heights around it are measured, as they change with the words and text size.
+  const [pageHeight, setPageHeight] = useState(0);
+  const [sceneHeight, setSceneHeight] = useState(0);
+  const [headHeight, setHeadHeight] = useState(0);
+  const measured = pageHeight > 0 && sceneHeight > 0 && headHeight > 0;
+  const verseStart = PASSAGE_PADDING + headHeight + VERSE_GAP + size.arabic * ARABIC_LINE * fontScale;
+  const roomForPhoto = pageHeight - PHOTO_MARGIN - sceneHeight - verseStart;
+  const photoHeight = Math.max(roomForPhoto, pageHeight * MIN_PHOTO_SHARE);
+  const photoWidth = Math.min(width - 2 * PHOTO_MARGIN, photoHeight * photoAspect);
 
   return (
     <View style={styles.screen}>
       {/* Keeps the clock and battery readable however white the photo is. */}
       <View style={{ height: insets.top, backgroundColor: COLORS.lapis }} />
-      <ScrollView contentContainerStyle={styles.page}>
+      <ScrollView
+        style={{ opacity: measured ? 1 : 0 }}
+        contentContainerStyle={styles.page}
+        // Opening the text size buttons makes the page shorter for a moment. The photo shouldn't jump for that.
+        onLayout={(e) => !sizing && setPageHeight(e.nativeEvent.layout.height)}
+      >
         <Image source={{ uri: photoUri }} style={[styles.photo, { width: photoWidth, height: photoWidth / photoAspect }]} accessibilityLabel="Your photo" />
-        <Text style={[styles.scene, { fontSize: size.english, lineHeight: size.english * 1.3 }]}>{data.scene}</Text>
+        <Text
+          style={[styles.scene, { fontSize: size.english, lineHeight: size.english * 1.3 }]}
+          onLayout={(e) => setSceneHeight(e.nativeEvent.layout.height)}
+        >
+          {data.scene}
+        </Text>
 
-        <PassageView passage={best} size={size} />
+        <PassageView passage={best} size={size} onHeadHeight={setHeadHeight} />
         <Text selectable style={[prose, styles.short]}>
           {data.shortReflection}
         </Text>
@@ -109,11 +133,13 @@ export function ResultScreen({ photoUri, photoAspect, data, onNewPhoto }: Props)
   );
 }
 
-function PassageView({ passage: p, size }: { passage: Passage; size: (typeof TEXT_SIZES)[number] }) {
+type PassageProps = { passage: Passage; size: (typeof TEXT_SIZES)[number]; onHeadHeight?: (height: number) => void };
+
+function PassageView({ passage: p, size, onHeadHeight }: PassageProps) {
   return (
     <View style={styles.passage}>
       <StarBand height={78} color="#fff" opacity={0.2} strongest="top" />
-      <View style={styles.passageHead}>
+      <View style={styles.passageHead} onLayout={(e) => onHeadHeight?.(e.nativeEvent.layout.height)}>
         <View style={{ flex: 1 }}>
           <Text style={styles.surah} accessibilityRole="header">
             {p.surahTransliteration} {p.reference}
@@ -124,7 +150,7 @@ function PassageView({ passage: p, size }: { passage: Passage; size: (typeof TEX
       </View>
       {p.verses.map((v) => (
         <View key={v.ayah} style={styles.verse}>
-          <Text selectable style={[styles.arabic, { fontSize: size.arabic, lineHeight: size.arabic * 1.95 }]}>
+          <Text selectable style={[styles.arabic, { fontSize: size.arabic, lineHeight: size.arabic * ARABIC_LINE }]}>
             {v.arabic} <Text style={styles.ayahMark}>{ayahMark(v.ayah)}</Text>
           </Text>
           <Text selectable style={[styles.english, { fontSize: size.english, lineHeight: size.english * 1.4 }]}>
@@ -180,7 +206,7 @@ function useTextSize() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.paper },
   page: { paddingBottom: PAGE_END },
-  photo: { alignSelf: "center", marginTop: PHOTO_MARGIN, borderRadius: 16 },
+  photo: { alignSelf: "center", marginTop: PHOTO_MARGIN, borderRadius: 24 },
   scene: {
     fontFamily: FONTS.serifMedium,
     color: COLORS.ink,
@@ -188,12 +214,12 @@ const styles = StyleSheet.create({
     paddingTop: 14,
     paddingBottom: 14,
   },
-  passage: { overflow: "hidden", backgroundColor: COLORS.lapis, marginHorizontal: 8, borderRadius: 24, paddingHorizontal: 18, paddingVertical: 16 },
+  passage: { overflow: "hidden", backgroundColor: COLORS.lapis, marginHorizontal: 8, borderRadius: 24, paddingHorizontal: 18, paddingVertical: PASSAGE_PADDING },
   passageHead: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
   surah: { fontFamily: FONTS.sansBold, fontSize: 19, lineHeight: 25, color: COLORS.gold },
   surahMeaning: { fontFamily: FONTS.sans, fontSize: 16, lineHeight: 22, color: COLORS.onLapisSoft },
   surahArabic: { fontFamily: FONTS.arabic, fontSize: 26, lineHeight: 48, marginTop: -6, color: COLORS.gold },
-  verse: { marginTop: 10 },
+  verse: { marginTop: VERSE_GAP },
   arabic: { fontFamily: FONTS.arabic, color: COLORS.onLapis, textAlign: "right", writingDirection: "rtl" },
   ayahMark: { color: COLORS.gold },
   english: { fontFamily: FONTS.serif, color: COLORS.onLapis, marginTop: 12 },
