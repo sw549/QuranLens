@@ -1,16 +1,19 @@
 // Rebuilds data/quran.json. Sources (see data/SOURCES.md):
 //   - Arabic and surah names: "quran-json" (Uthmani text from quranenc.com)
 //   - English: Saheeh International only, from scripts/saheeh.mjs
+// quran-json has its own Saheeh International copy, but it is missing the closing
+// punctuation, so it is used only to double-check the wording of every verse.
 // The app never lets the AI write verse text. It only looks verses up here.
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { createHash } from "node:crypto";
-import { saheehInternational } from "./saheeh.mjs";
+import { saheehInternational, wording } from "./saheeh.mjs";
 
 const require = createRequire(import.meta.url);
 const src = JSON.parse(readFileSync(require.resolve("quran-json/dist/quran_en.json"), "utf8"));
 
 const english = saheehInternational();
+let next = 0;
 
 // Two marks in quran-json differ from the King Fahd Complex text (Hafs v3.0), so correct them here.
 const ARABIC_FIXES = {
@@ -33,9 +36,9 @@ const out = src.map((s) => ({
   transliteration: s.transliteration,
   translation: s.translation,
   verses: s.verses.map((v) => {
-    const ref = `${s.id}:${v.id}`;
-    if (!english.has(ref)) throw new Error(`No English for ${ref}`);
-    return [arabic(ref, v.text), english.get(ref)];
+    const text = english[next++];
+    if (wording(text) !== wording(v.translation)) throw new Error(`The two sources disagree at ${s.id}:${v.id}`);
+    return [arabic(`${s.id}:${v.id}`, v.text), text];
   }),
 }));
 
