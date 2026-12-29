@@ -24,7 +24,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 type State =
   | { kind: "camera" }
   | { kind: "loading"; photoUri: string }
-  | { kind: "result"; photoUri: string; data: Reflection }
+  | { kind: "result"; photoUri: string; photoAspect: number; data: Reflection }
   | { kind: "declined"; message: string }
   | { kind: "error"; photoUri?: string; message: string };
 
@@ -89,7 +89,7 @@ function Main() {
       if (!small.base64) throw new Error("Couldn't process the photo.");
 
       const data = await requestReflection(small.base64, controller.signal);
-      if (!controller.signal.aborted) setState({ kind: "result", photoUri, data });
+      if (!controller.signal.aborted) setState({ kind: "result", photoUri, photoAspect: small.width / small.height, data });
     } catch (e) {
       if (controller.signal.aborted) return;
       if (e instanceof PhotoDeclinedError) return setState({ kind: "declined", message: e.message });
@@ -132,6 +132,6 @@ function Main() {
       );
     }
     case "result":
-      return <ResultScreen photoUri={state.photoUri} data={state.data} onNewPhoto={backToCamera} />;
+      return <ResultScreen photoUri={state.photoUri} photoAspect={state.photoAspect} data={state.data} onNewPhoto={backToCamera} />;
   }
 }
