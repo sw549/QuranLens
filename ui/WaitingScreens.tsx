@@ -51,6 +51,20 @@ export function ErrorScreen({ photoUri, message, onRetry, onNewPhoto }: ErrorPro
   );
 }
 
+/** For a photo the server judged unsuitable. It is not shown again, and there is no retry. */
+export function DeclinedScreen({ message, onNewPhoto }: { message: string; onNewPhoto: () => void }) {
+  return (
+    <SafeAreaView style={shared.lapisScreen}>
+      <View style={shared.centered}>
+        <Text style={shared.title}>Let’s pause here</Text>
+        <Text style={shared.body}>{message}</Text>
+        <Spacer h={28} />
+        <Button label="Take a new photo" onPress={onNewPhoto} />
+      </View>
+    </SafeAreaView>
+  );
+}
+
 function PhotoInShamsa({ uri, spinning }: { uri: string; spinning?: boolean }) {
   const { height } = useWindowDimensions();
   return (

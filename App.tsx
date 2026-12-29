@@ -11,12 +11,12 @@ import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { requestReflection } from "./api";
+import { PhotoDeclinedError, requestReflection } from "./api";
 import type { Reflection } from "./types";
 import { CameraScreen } from "./ui/CameraScreen";
 import { ResultScreen } from "./ui/ResultScreen";
 import { shared } from "./ui/theme";
-import { ErrorScreen, LoadingScreen } from "./ui/WaitingScreens";
+import { DeclinedScreen, ErrorScreen, LoadingScreen } from "./ui/WaitingScreens";
 import { WelcomeScreen } from "./ui/WelcomeScreen";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -25,6 +25,7 @@ type State =
   | { kind: "camera" }
   | { kind: "loading"; photoUri: string }
   | { kind: "result"; photoUri: string; data: Reflection }
+  | { kind: "declined"; message: string }
   | { kind: "error"; photoUri?: string; message: string };
 
 export default function App() {
@@ -83,6 +84,7 @@ function Main() {
       if (!controller.signal.aborted) setState({ kind: "result", photoUri, data });
     } catch (e) {
       if (controller.signal.aborted) return;
+      if (e instanceof PhotoDeclinedError) return setState({ kind: "declined", message: e.message });
       setState({ kind: "error", photoUri, message: e instanceof Error ? e.message : "Something went wrong." });
     }
   }
@@ -108,6 +110,8 @@ function Main() {
       return <CameraScreen onPhoto={reflectOn} onError={(message) => setState({ kind: "error", message })} />;
     case "loading":
       return <LoadingScreen photoUri={state.photoUri} onCancel={backToCamera} />;
+    case "declined":
+      return <DeclinedScreen message={state.message} onNewPhoto={backToCamera} />;
     case "error": {
       const { photoUri, message } = state;
       return (
