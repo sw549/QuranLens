@@ -3,6 +3,7 @@ import { Image, StyleSheet, Text, useWindowDimensions, View } from "react-native
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, Spacer } from "./controls";
 import { Shamsa } from "./Shamsa";
+import { StarryGround } from "./StarryGround";
 import { shared } from "./theme";
 
 const SLOW_AFTER_MS = 12_000;
@@ -16,6 +17,7 @@ export function LoadingScreen({ photoUri, onCancel }: { photoUri: string; onCanc
 
   return (
     <SafeAreaView style={shared.lapisScreen}>
+      <StarryGround glowAt={0.38} />
       <View style={shared.centered}>
         <PhotoInShamsa uri={photoUri} spinning />
         <Spacer h={32} />
@@ -37,6 +39,7 @@ type ErrorProps = { photoUri?: string; message: string; onRetry: () => void; onN
 export function ErrorScreen({ photoUri, message, onRetry, onNewPhoto }: ErrorProps) {
   return (
     <SafeAreaView style={shared.lapisScreen}>
+      <StarryGround glowAt={0.38} />
       <View style={shared.centered}>
         {photoUri && <PhotoInShamsa uri={photoUri} />}
         <Spacer h={32} />
@@ -55,6 +58,7 @@ export function ErrorScreen({ photoUri, message, onRetry, onNewPhoto }: ErrorPro
 export function DeclinedScreen({ message, onNewPhoto }: { message: string; onNewPhoto: () => void }) {
   return (
     <SafeAreaView style={shared.lapisScreen}>
+      <StarryGround glowAt={0.38} />
       <View style={shared.centered}>
         <Text style={shared.title}>Let’s pause here</Text>
         <Text style={shared.body}>{message}</Text>

@@ -4,9 +4,12 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Passage, Reflection } from "../types";
 import { Button, RoundButton } from "./controls";
+import { StarBand } from "./StarryGround";
 import { COLORS, DEFAULT_TEXT_SIZE, FONTS, TEXT_SIZES } from "./theme";
 
 const SIZE_KEY = "textSize";
+/** Empty space under the last line, where the star pattern closes the page. */
+const PAGE_END = 96;
 
 type Props = { photoUri: string; data: Reflection; onNewPhoto: () => void };
 
@@ -22,9 +25,12 @@ export function ResultScreen({ photoUri, data, onNewPhoto }: Props) {
     <View style={styles.screen}>
       {/* Keeps the clock and battery readable however white the photo is. */}
       <View style={{ height: insets.top, backgroundColor: COLORS.lapis }} />
-      <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
+      <ScrollView contentContainerStyle={styles.page}>
         <Image source={{ uri: photoUri }} style={{ width: "100%", height: photoHeight }} accessibilityLabel="Your photo" />
-        <Text style={styles.scene}>{data.scene}</Text>
+        <View>
+          <StarBand height={96} color={COLORS.lapis} opacity={0.16} strongest="top" />
+          <Text style={styles.scene}>{data.scene}</Text>
+        </View>
 
         {data.passages.map((p) => (
           <PassageView key={p.reference} passage={p} size={size} />
@@ -42,6 +48,7 @@ export function ResultScreen({ photoUri, data, onNewPhoto }: Props) {
             on white are written by AI. They are a reflection, not a religious ruling.
           </Text>
         </View>
+        <StarBand height={PAGE_END} color={COLORS.lapis} opacity={0.2} strongest="bottom" />
       </ScrollView>
 
       <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 12) }]}>
@@ -78,6 +85,7 @@ function PassageView({ passage: p, size }: { passage: Passage; size: (typeof TEX
   return (
     <View>
       <View style={styles.passage}>
+        <StarBand height={78} color="#fff" opacity={0.2} strongest="top" />
         <View style={styles.passageHead}>
           <View style={{ flex: 1 }}>
             <Text style={styles.surah} accessibilityRole="header">
@@ -140,6 +148,7 @@ function useTextSize() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.paper },
+  page: { paddingBottom: PAGE_END },
   scene: {
     fontFamily: FONTS.serifMedium,
     fontSize: 25,
@@ -149,7 +158,7 @@ const styles = StyleSheet.create({
     paddingTop: 20,
     paddingBottom: 22,
   },
-  passage: { backgroundColor: COLORS.lapis, marginHorizontal: 8, borderRadius: 24, paddingHorizontal: 18, paddingVertical: 20 },
+  passage: { overflow: "hidden", backgroundColor: COLORS.lapis, marginHorizontal: 8, borderRadius: 24, paddingHorizontal: 18, paddingVertical: 20 },
   passageHead: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
   surah: { fontFamily: FONTS.sansBold, fontSize: 19, lineHeight: 25, color: COLORS.gold },
   surahMeaning: { fontFamily: FONTS.sans, fontSize: 16, lineHeight: 22, color: COLORS.onLapisSoft },

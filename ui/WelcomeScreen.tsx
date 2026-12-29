@@ -14,7 +14,7 @@ export function WelcomeScreen({ canUseCamera, onStart }: Props) {
   const { height } = useWindowDimensions();
   return (
     <SafeAreaView style={shared.lapisScreen}>
-      <StarryGround />
+      <StarryGround glowAt={0.34} />
       <View style={shared.centered}>
         <Shamsa size={Math.min(250, height * 0.3)}>
           <Book />
