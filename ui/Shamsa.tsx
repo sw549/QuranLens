@@ -6,8 +6,10 @@ import { COLORS } from "./theme";
 // A shamsa ("little sun") is the round medallion that opens many illuminated Qurans.
 // Here it doubles as the app's lens: the camera button, the frame around the photo, and the icon.
 
-const PETALS = 24;
+const PETALS = 16;
 const STEP = (Math.PI * 2) / PETALS;
+/** Half a petal's width. It follows the number of petals, so they always just meet. */
+const WIDTH = 178 / PETALS;
 /** Share of the medallion's width that the round opening takes up. */
 const OPENING = 0.6;
 
@@ -34,9 +36,9 @@ const petal = (inner: number, outer: number, half: number) => (a: number) => {
 const dot = (r: number, size: number) => (a: number) =>
   `M${at(a, r, -size)}A${size} ${size} 0 1 1 ${at(a, r, size)}A${size} ${size} 0 1 1 ${at(a, r, -size)}Z`;
 
-const BACK = ring(PETALS, STEP / 2, petal(67, 87, 7.6));
-const FRONT = ring(PETALS, 0, petal(67, 91, 7.4));
-const HEARTS = ring(PETALS, 0, petal(71.5, 84, 3));
+const BACK = ring(PETALS, STEP / 2, petal(67, 87, WIDTH * 1.03));
+const FRONT = ring(PETALS, 0, petal(67, 91, WIDTH));
+const HEARTS = ring(PETALS, 0, petal(71.5, 84, WIDTH * 0.4));
 const RAYS = ring(PETALS, 0, (a) => `M${at(a, 91, 0)}L${at(a, 96, 0)}`);
 const TIPS = ring(PETALS, 0, dot(97.6, 1.1));
 const BERRIES = ring(PETALS, STEP / 2, dot(89.4, 0.9));
