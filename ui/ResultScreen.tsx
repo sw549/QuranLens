@@ -99,7 +99,12 @@ export function ResultScreen({ photoUri, data, onNewPhoto }: Props) {
         <View style={styles.barRow}>
           <RoundButton tone="paper" text="Aa" label="Text size" on={sizing} onPress={() => setSizing(!sizing)} />
           <Button grow kind="lapis" label="New photo" onPress={onNewPhoto} />
-          <RoundButton tone="paper" icon="share" label="Share the verses" onPress={() => shareVerses(deeper ? data.passages : [best])} />
+          <RoundButton
+            tone="paper"
+            icon="share"
+            label="Share the verses and reflection"
+            onPress={() => (deeper ? shareResult(data.passages, data.reflection) : shareResult([best], data.shortReflection))}
+          />
         </View>
       </View>
     </View>
@@ -139,16 +144,16 @@ function ayahMark(n: number) {
   return "\u06DD" + String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
 }
 
-/** Shares only the verified verses, never the AI's words. */
-function shareVerses(passages: Passage[]) {
-  const message = passages
+/** The reflection goes last under its own label, so nobody takes the AI's words for Quran text. */
+function shareResult(passages: Passage[], reflection: string) {
+  const verses = passages
     .map((p) => {
       const arabic = p.verses.map((v) => v.arabic).join("\n");
       const english = p.verses.map((v) => v.english).join(" ");
       return `${arabic}\n\n${english}\n\nQuran ${p.reference} (${p.surahTransliteration}), Saheeh International`;
     })
     .join("\n\n\n");
-  Share.share({ message }).catch(() => {});
+  Share.share({ message: `${verses}\n\n\nReflection (written by AI in the QuranLens app)\n\n${reflection}` }).catch(() => {});
 }
 
 function useTextSize() {
