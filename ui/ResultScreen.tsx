@@ -27,10 +27,7 @@ export function ResultScreen({ photoUri, data, onNewPhoto }: Props) {
       <View style={{ height: insets.top, backgroundColor: COLORS.lapis }} />
       <ScrollView contentContainerStyle={styles.page}>
         <Image source={{ uri: photoUri }} style={{ width: "100%", height: photoHeight }} accessibilityLabel="Your photo" />
-        <View>
-          <StarBand height={96} color={COLORS.lapis} opacity={0.16} strongest="top" />
-          <Text style={styles.scene}>{data.scene}</Text>
-        </View>
+        <Text style={styles.scene}>{data.scene}</Text>
 
         {data.passages.map((p) => (
           <PassageView key={p.reference} passage={p} size={size} />
