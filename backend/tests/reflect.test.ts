@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type Anthropic from "@anthropic-ai/sdk";
 import { assertQuranLoaded, lookupPassage } from "../lib/quran.js";
+// @ts-expect-error plain JavaScript build helper
+import { saheehInternational } from "../scripts/saheeh.mjs";
 import { handleReflect, GET } from "../api/reflect.js";
 
 process.env.ANTHROPIC_API_KEY = "test-key";
@@ -34,6 +36,19 @@ test("verse text loads whatever the working directory is", () => {
   } finally {
     process.chdir(cwd);
   }
+});
+
+test("every English verse is exactly the Saheeh International text", () => {
+  const source: string[] = saheehInternational();
+  let next = 0;
+  for (let surah = 1; surah <= 114; surah++) {
+    for (let ayah = 1; ; ayah++) {
+      const passage = lookupPassage(surah, ayah, ayah);
+      if (!passage) break;
+      assert.equal(passage.verses[0].english, source[next++], passage.reference);
+    }
+  }
+  assert.equal(next, 6236);
 });
 
 test("lookupPassage returns verified text and rejects bad references", () => {

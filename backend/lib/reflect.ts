@@ -50,7 +50,7 @@ const OUTPUT_SCHEMA = {
           surah: { type: "integer", description: "Surah number, 1 to 114." },
           ayah_start: { type: "integer" },
           ayah_end: { type: "integer", description: "Same as ayah_start for a single ayah." },
-          connection: { type: "string", description: "One sentence on how this passage relates to the photo. Do not quote the verse." },
+          connection: { type: "string", description: "One sentence on how this passage relates to the photo. Do not quote, paraphrase or translate the verse." },
         },
       },
     },
