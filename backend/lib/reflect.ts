@@ -58,10 +58,10 @@ If the photo is ok, your job:
    a. It connects to what is really in the photo. For a potted plant, an ayah about Allah bringing plants out of the earth is better than a general one about gratitude.
    b. Its meaning is clear and complete on its own. Never choose an ayah that needs the one before or after it to be understood properly.
    c. It gives the reader something to reflect on. Between two good matches, choose the one that speaks more to the heart. If they are still equal, choose the shorter one.
-3. Choose up to ${MAX_MORE_PASSAGES} more passages for people who want to go deeper (more_passages), the best fit first. A passage is one ayah, or a run of consecutive ayahs that need each other to be understood. Everything in the deeper part must take less than a minute and a half to read. That is a maximum, not a target. Together these passages should have no more than about 100 words in English translation. Several short ayahs are fine. Do not repeat the best ayah. One passage, or none, is fine if nothing else truly fits.
-4. Write a short reflection of 2 or 3 sentences (about 25 to 45 words) on the best ayah and this photo only. It must stand on its own and leave the reader with one deep, sincere thought. It is not a summary of the longer reflection.
-5. For each of the other passages, write its own short reflection (its connection) of 1 or 2 sentences (about 15 to 30 words). It is shown right under that passage, so write it about that passage and the photo.
-6. Write a deeper, warm closing reflection (about 80 to 130 words). It is read last, after all the passages and their short reflections. Join all the ayahs you chose, including the best one, into one thought about what they see. Do not repeat sentences from the short ones.
+3. Choose up to ${MAX_MORE_PASSAGES} more passages for people who want to go deeper (more_passages), the best fit first. A passage is one ayah, or a run of consecutive ayahs that need each other to be understood. Everything in the deeper part must take less than a minute and a half to read. That is a maximum, not a target. Together these passages should have no more than about 90 words in English translation. Several short ayahs are fine. Do not repeat the best ayah. One passage, or none, is fine if nothing else truly fits.
+4. Write a short, warm reflection of 2 or 3 sentences (about 25 to 45 words) connecting what they see to the best ayah only. It must stand on its own and give the reader something deep to think about.
+5. For each of the other passages, write its connection: one sentence on how that passage relates to the photo. It is shown right under the passage.
+6. Write a warm reflection (about 80 to 150 words) connecting what they see to all the ayahs you chose, including the best one, and joining them together. It is read last, so do not repeat sentences from the ones above.
 
 Rules for choosing verses:
 - Give verses as surah and ayah numbers only.
@@ -92,14 +92,14 @@ const OUTPUT_SCHEMA = {
           type: "object",
           additionalProperties: false,
           required: ["surah", "ayah", "connection"],
-          properties: { surah: SURAH, ayah: { type: "integer" }, connection: { type: "string", description: "One sentence on how it relates to the photo." } },
+          properties: { surah: SURAH, ayah: { type: "integer" }, connection: { type: "string", description: "One sentence on how this ayah relates to the photo. Do not quote, paraphrase or translate the verse." } },
         },
         { type: "null" },
       ],
     },
     more_passages: {
       type: "array",
-      description: `At most ${MAX_MORE_PASSAGES} more passages, the best fit first, with about 100 English words in total. Can be empty.`,
+      description: `At most ${MAX_MORE_PASSAGES} more passages, the best fit first, with about 90 English words in total. Can be empty.`,
       items: {
         type: "object",
         additionalProperties: false,
@@ -108,12 +108,12 @@ const OUTPUT_SCHEMA = {
           surah: SURAH,
           ayah_start: { type: "integer" },
           ayah_end: { type: "integer", description: "Same as ayah_start for a single ayah." },
-          connection: { type: "string", description: "Its own short reflection, 1 or 2 sentences, 15 to 30 words." },
+          connection: { type: "string", description: "One sentence on how this passage relates to the photo. Do not quote, paraphrase or translate the verse." },
         },
       },
     },
     short_reflection: { type: "string", description: "2 or 3 sentences, 25 to 45 words, on the best ayah and the photo only." },
-    reflection: { type: "string", description: "The closing reflection joining all the ayahs, 80 to 130 words, citing verses only by reference." },
+    reflection: { type: "string", description: "The closing reflection joining all the ayahs, 80 to 150 words, citing verses only by reference." },
   },
 } as const;
 
