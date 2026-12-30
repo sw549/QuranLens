@@ -12,5 +12,26 @@ jobs:
     type: update
     params:
       platform: ios
-      branch: iphone-test
+      channel: iphone-test
       message: Try on iPhone
+
+  check:
+    name: Check an iPhone can download it
+    needs: [publish]
+    runs_on: linux-medium
+    steps:
+      - run: |
+          set -eu
+          curl -fsS -H "expo-platform: ios" -H "expo-protocol-version: 0" -H "accept: application/expo+json,application/json" \
+            "https://u.expo.dev/a2bddebf-09fb-4b26-89bd-9e6327c8c467?runtime-version=1.0.0&channel-name=iphone-test" -o manifest.json
+          cat manifest.json
+          node -e '
+            const m = JSON.parse(require("fs").readFileSync("manifest.json"));
+            const sdk = m.extra.expoClient.sdkVersion;
+            if (sdk !== "58.0.0" || m.runtimeVersion !== "1.0.0") throw new Error("Wrong version " + sdk + " " + m.runtimeVersion);
+            fetch(m.launchAsset.url).then(async (r) => {
+              const size = (await r.arrayBuffer()).byteLength;
+              if (!r.ok || size < 500000) throw new Error("App code missing: " + r.status + " " + size);
+              console.log("OK", m.id, m.createdAt, size);
+            });
+          '
