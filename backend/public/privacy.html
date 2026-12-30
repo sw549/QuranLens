@@ -17,20 +17,21 @@ h1,h2{color:#14286B;line-height:1.25}h2{margin-top:2rem;font-size:1.3rem}
 <p>There are no accounts, no ads and no tracking. Photos are used only to find verses and write a reflection. We don’t keep them, and we don’t sell data.</p>
 
 <h2>Your photos</h2>
-<p>When you take or choose a photo and have agreed to it in the app, QuranLens sends a smaller copy to our server. The server passes it to Claude, an AI service made by Anthropic, which checks that the photo is suitable, picks verse references and writes the reflection. Our server does not save the photo or the result.</p>
-<p>Photos you take in the app are also saved to your own phone’s gallery. When you choose an existing photo, the app receives only that photo.</p>
+<p>When you take or choose a photo and have agreed to it in the app, QuranLens sends a smaller copy to our server. Making that copy leaves out hidden details such as where the photo was taken. The server passes it to Claude, an AI service made by Anthropic, which checks that the photo is suitable, picks verse references and writes the reflection. Our server does not save the photo or the result.</p>
+<p>Photos you take in the app are also saved to your own phone’s gallery, if your phone allows it. Your phone may hold temporary copies in the app’s own storage, which go when you clear the app’s cache or remove it. When you choose an existing photo, the app receives only that photo.</p>
 
 <h2>What else we handle</h2>
 <ul>
-<li><strong>Daily limit.</strong> To limit how many photos can be sent each day, we turn your internet address into a scrambled code and count photos against it. The code changes every day and is deleted within about a day.</li>
+<li><strong>Daily limit.</strong> To limit how many photos can be sent each day, we turn your internet address into a scrambled code and count photos against it. The code changes every day, and each day’s count is deleted 24 hours after the last photo sent that day.</li>
 <li><strong>Reports.</strong> If you tap “Report this result”, we receive the reason, the verse references and the AI’s words, including its description of your photo, but not the photo. We use reports to improve QuranLens, and delete them after 90 days.</li>
-<li><strong>Your settings.</strong> Your text size and your agreement to send photos are kept only on your phone.</li>
+<li><strong>Your settings.</strong> Your text size and your agreement to send photos are kept on your phone. We never receive them.</li>
+<li><strong>Short technical logs.</strong> Our server notes errors, and the general reason if a photo is declined, such as “violent”. These notes never contain the photo.</li>
 </ul>
 
 <h2>Companies that help us run QuranLens</h2>
 <ul>
 <li><strong>Anthropic</strong> analyses the photo. It normally deletes what we send within 30 days, and does not use it to train its AI. It may keep content longer if its safety systems flag it, or if the law requires. See <a href="https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-api-data">Anthropic’s retention page</a>.</li>
-<li><strong>Vercel</strong> hosts our server and handles technical details such as your internet address in order to run it. See <a href="https://vercel.com/legal/privacy-policy">Vercel’s privacy policy</a>.</li>
+<li><strong>Vercel</strong> hosts our server and handles your internet address, technical logs and the photo as it passes through. See <a href="https://vercel.com/legal/privacy-policy">Vercel’s privacy policy</a>.</li>
 <li><strong>Upstash</strong> stores the daily counts and the reports. See <a href="https://upstash.com/trust/privacy">Upstash’s privacy policy</a>.</li>
 </ul>
 <p>We share data with these companies only so the app can work, and we expect them to protect it as this policy describes. Data is encrypted while it is sent. These companies may process it outside your country.</p>
