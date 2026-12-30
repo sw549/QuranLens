@@ -1,7 +1,9 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 
 /** Photos one person (one internet address) can send per day. */
 export const DAILY_LIMIT_PER_PERSON = 20;
+/** Reports one person can send per day, so nobody can flood the store. */
+export const DAILY_REPORTS_PER_PERSON = 10;
 /** Photos everyone together can send per day. This caps what a day can cost. */
 export const DAILY_LIMIT_TOTAL = 100;
 
@@ -58,15 +60,36 @@ async function increment(day: string, name: string): Promise<number> {
 /** Counts this photo. Returns which limit it went over, or null if it is allowed. */
 export async function countPhoto(request: Request, now = new Date()): Promise<"person" | "total" | null> {
   const day = now.toISOString().slice(0, 10);
-  // Vercel sets this header itself, so callers can't fake it.
-  const address = request.headers.get("x-real-ip") ?? "unknown";
-  // Store a scrambled form, never the address itself.
-  const person = createHash("sha256").update(`${store()?.token ?? ""}:${day}:${address}`).digest("hex").slice(0, 32);
+  const person = scrambled(request, day);
 
   // Person first, so one person going over their limit can't use up everyone's.
   if ((await increment(day, person)) > DAILY_LIMIT_PER_PERSON) return "person";
   if ((await increment(day, "total")) > DAILY_LIMIT_TOTAL) return "total";
   return null;
+}
+
+/** Whoever is calling, as a code that changes daily. Never the internet address itself. */
+function scrambled(request: Request, day: string): string {
+  // Vercel sets this header itself, so callers can't fake it.
+  const address = request.headers.get("x-real-ip") ?? "unknown";
+  return createHash("sha256").update(`${store()?.token ?? ""}:${day}:${address}`).digest("hex").slice(0, 32);
+}
+
+const REPORT_DAYS = 90;
+
+/** Keeps a report for 90 days in the same store. Read them in Upstash's Data Browser: search quranlens:report. */
+export async function saveReport(request: Request, report: object, now = new Date()): Promise<"saved" | "limit" | "unavailable"> {
+  if (!store()) return "unavailable";
+  const day = now.toISOString().slice(0, 10);
+  if ((await increment(day, `reports:${scrambled(request, day)}`)) > DAILY_REPORTS_PER_PERSON) return "limit";
+  try {
+    const key = `quranlens:report:${now.toISOString()}:${randomUUID().slice(0, 8)}`;
+    await redis([["SET", key, JSON.stringify(report), "EX", REPORT_DAYS * DAY_SECONDS]]);
+    return "saved";
+  } catch (err) {
+    console.error("Could not save a report", err);
+    return "unavailable";
+  }
 }
 
 /** "shared" is the full limit. "basic" means the store isn't connected; "error" means it isn't answering. */

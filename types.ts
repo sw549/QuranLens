@@ -18,3 +18,5 @@ export type Reflection = {
   /** First the one ayah that fits the photo best, then any for the deeper reflection. */
   passages: Passage[];
 };
+
+export type ReportReason = "offensive" | "wrong_verse" | "other";

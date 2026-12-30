@@ -1,4 +1,4 @@
-import { Linking, Text, useWindowDimensions, View } from "react-native";
+import { Linking, Platform, Text, useWindowDimensions, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, Spacer } from "./controls";
 import { Book, Shamsa } from "./Shamsa";
@@ -25,7 +25,9 @@ export function WelcomeScreen({ canUseCamera, onStart }: Props) {
           <Text style={[shared.title, { fontSize: 25, lineHeight: 33, marginTop: 14 }]}>{TAGLINE}</Text>
         ) : (
           <Text style={shared.body}>
-            The camera is turned off for QuranLens. Open settings, tap Permissions, then allow the camera.
+            {Platform.OS === "ios"
+              ? "The camera is turned off for QuranLens. Open settings, then turn on Camera."
+              : "The camera is turned off for QuranLens. Open settings, tap Permissions, then allow the camera."}
           </Text>
         )}
         <Spacer h={32} />

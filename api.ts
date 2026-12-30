@@ -1,5 +1,5 @@
-import { API_URL } from "./config";
-import type { Reflection } from "./types";
+import { API_URL, REPORT_URL } from "./config";
+import type { Reflection, ReportReason } from "./types";
 
 /** The server judged the photo unsuitable, so trying the same one again won't help. */
 export class PhotoDeclinedError extends Error {}
@@ -30,5 +30,26 @@ export async function requestReflection(imageBase64: string, signal?: AbortSigna
   } finally {
     clearTimeout(timer);
     signal?.removeEventListener("abort", onCancel);
+  }
+}
+
+/** Tells us about a bad result. Sends the words and verse references, never the photo. */
+export async function sendReport(reason: ReportReason, data: Reflection): Promise<void> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20_000);
+  try {
+    const res = await fetch(REPORT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        reason,
+        references: data.passages.map((p) => p.reference),
+        text: [data.scene, data.shortReflection, ...data.passages.map((p) => p.connection), data.reflection].join("\n\n"),
+      }),
+      signal: controller.signal,
+    });
+    if (!res.ok) throw new Error(`Report refused (${res.status}).`);
+  } finally {
+    clearTimeout(timer);
   }
 }
