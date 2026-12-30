@@ -4,6 +4,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Passage, Reflection } from "../types";
 import { Button, RoundButton } from "./controls";
+import { PolicyModal } from "./PolicyModal";
+import { ResultLinks } from "./ResultLinks";
 import { StarBand } from "./StarryGround";
 import { COLORS, DEFAULT_TEXT_SIZE, FONTS, TEXT_SIZES } from "./theme";
 
@@ -19,14 +21,15 @@ const VERSE_GAP = 10;
 const ARABIC_LINE = 1.95;
 
 /** photoAspect is the photo's width divided by its height. */
-type Props = { photoUri: string; photoAspect: number; data: Reflection; onNewPhoto: () => void };
+type Props = { photoUri: string; photoAspect: number; data: Reflection; onNewPhoto: () => void; onStopSending: () => void };
 
-export function ResultScreen({ photoUri, photoAspect, data, onNewPhoto }: Props) {
+export function ResultScreen({ photoUri, photoAspect, data, onNewPhoto, onStopSending }: Props) {
   const insets = useSafeAreaInsets();
   const { width, fontScale } = useWindowDimensions();
   const [sizeIndex, setSizeIndex] = useTextSize();
   const [sizing, setSizing] = useState(false);
   const [deeper, setDeeper] = useState(false);
+  const [privacy, setPrivacy] = useState(false);
   const size = TEXT_SIZES[sizeIndex];
   const prose = [styles.prose, { fontSize: size.english, lineHeight: size.english * 1.45 }];
   // The server puts the one ayah that fits the photo best first.
@@ -95,6 +98,8 @@ export function ResultScreen({ photoUri, photoAspect, data, onNewPhoto }: Props)
           The verses on blue are exact Quran text: Uthmani script with the Saheeh International translation. The words on
           white are written by AI. They are a reflection, not a religious ruling.
         </Text>
+        <ResultLinks data={data} onPrivacy={() => setPrivacy(true)} />
+        <PolicyModal visible={privacy} onClose={() => setPrivacy(false)} onStopSending={onStopSending} />
         <StarBand height={PAGE_END} color={COLORS.lapis} opacity={0.2} strongest="bottom" />
       </ScrollView>
 
