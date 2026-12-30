@@ -9,7 +9,7 @@ type Props = { title?: string; yes: string; onYes: () => void; no: string; onNo:
 
 /**
  * Says where photos go. Apple (5.1.2) and Google need a clear yes to this before the first photo is sent,
- * so keep the app's name, "sends your photos", Claude's name and the two choices. "Photos", because it
+ * so keep the app's name, "sends only the photos you take or choose", Claude's name and the two choices. "Photos", because it
  * is asked only once. The details are in backend/public/privacy.html.
  */
 export function PrivacyScreen({ title = "Before you begin", yes, onYes, no, onNo }: Props) {
@@ -21,7 +21,8 @@ export function PrivacyScreen({ title = "Before you begin", yes, onYes, no, onNo
           {title}
         </Text>
         <Text style={styles.disclosure}>
-          QuranLens sends your photos to Claude, an AI service, to find verses that fit what you see.
+          QuranLens sends only the photos you take or choose to Claude, an AI service, to find verses that fit what you
+          see.
         </Text>
         <Text style={styles.disclosure}>Your photos are not used to train AI.</Text>
         <Spacer h={28} />
