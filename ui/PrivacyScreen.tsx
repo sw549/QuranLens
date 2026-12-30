@@ -17,14 +17,19 @@ export function PrivacyScreen({ yes, onYes, no, onNo }: Props) {
     <SafeAreaView style={shared.lapisScreen}>
       <StarryGround glowAt={0.38} />
       <ScrollView contentContainerStyle={styles.page}>
+        <Text style={shared.title} accessibilityRole="header">
+          Your photos
+        </Text>
         <Text style={styles.disclosure}>
           To find verses, QuranLens sends your photos to Claude, an AI service made by Anthropic.
         </Text>
         <Spacer h={28} />
         <Button label={yes} onPress={onYes} />
         <Spacer h={8} />
-        <Button kind="quiet" label={no} onPress={onNo} />
-        <Button kind="quiet" label="Privacy policy" onPress={() => Linking.openURL(PRIVACY_URL).catch(() => {})} />
+        <View style={styles.choices}>
+          <Button kind="quiet" label={no} onPress={onNo} />
+          <Button kind="quiet" label="Privacy policy" onPress={() => Linking.openURL(PRIVACY_URL).catch(() => {})} />
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -46,6 +51,7 @@ export function PrivacyModal({ visible, onClose, onStopSending }: ModalProps) {
 }
 
 const styles = StyleSheet.create({
-  disclosure: { fontFamily: FONTS.serifMedium, fontSize: 25, lineHeight: 34, color: COLORS.onLapis, textAlign: "center" },
+  disclosure: { fontFamily: FONTS.sans, fontSize: 21, lineHeight: 30, color: COLORS.onLapis, textAlign: "center", marginTop: 12 },
+  choices: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center" },
   page: { flexGrow: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 28, paddingVertical: 24 },
 });
