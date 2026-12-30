@@ -101,7 +101,7 @@ export default function App() {
       {!ready ? (
         <View style={shared.lapisScreen} />
       ) : asking ? (
-        <PrivacyScreen yes="I agree" onYes={agree} no="Not now" onNo={() => setAsking(false)} />
+        <PrivacyScreen onYes={agree} onNo={() => setAsking(false)} />
       ) : started && agreed && permission.granted ? (
         <Main onStopSending={stopSending} />
       ) : (
