@@ -1,0 +1,24 @@
+# Checks that the free iPhone trial can be downloaded the way Expo Go asks for it.
+name: Trial check
+
+on:
+  push:
+    branches: ["claude/project-thread-okv1q2"]
+    paths: [".github/workflows/trial-check.yml"]
+
+permissions: {}
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          U="https://u.expo.dev/a2bddebf-09fb-4b26-89bd-9e6327c8c467?runtime-version=1.0.0&channel-name=iphone-test"
+          for P in 0 1; do
+            C=$(curl -sS -D h.txt -o m$P.txt -w '%{http_code}' -H "expo-platform: ios" -H "expo-protocol-version: $P" -H "accept: multipart/mixed,application/expo+json,application/json" "$U")
+            echo "::notice::protocol $P status $C type $(grep -i '^content-type' h.txt | tr -d '\r') body $(tr -d '\r\n' < m$P.txt | head -c 1500)"
+          done
+          L=$(grep -ohE '"launchAsset":\{[^}]*\}' m1.txt m0.txt | head -1 | grep -oE 'https://[^"]+' | head -1)
+          echo "::notice::app code $(curl -sSL -o a.bin -w '%{http_code} %{size_download}' "$L")"
+          echo "::notice::sdk $(grep -ohE '"sdkVersion":"[^"]*"|"runtimeVersion":"[^"]*"' m1.txt m0.txt | sort -u | tr '\n' ' ')"
