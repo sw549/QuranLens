@@ -15,8 +15,11 @@ const local = new Map<string, number>();
 let localDay = "";
 
 function store(): { url: string; token: string } | null {
-  const url = process.env.KV_REST_API_URL;
-  const token = process.env.KV_REST_API_TOKEN;
+  // Vercel's marketplace uses the KV names; linking an existing Upstash account uses the UPSTASH ones.
+  const { KV_REST_API_URL, KV_REST_API_TOKEN, UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN } = process.env;
+  if (KV_REST_API_URL && KV_REST_API_TOKEN) return { url: KV_REST_API_URL, token: KV_REST_API_TOKEN };
+  const url = UPSTASH_REDIS_REST_URL;
+  const token = UPSTASH_REDIS_REST_TOKEN;
   return url && token ? { url, token } : null;
 }
 

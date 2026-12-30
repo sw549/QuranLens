@@ -11,6 +11,8 @@ afterEach(() => {
   globalThis.fetch = realFetch;
   delete process.env.KV_REST_API_URL;
   delete process.env.KV_REST_API_TOKEN;
+  delete process.env.UPSTASH_REDIS_REST_URL;
+  delete process.env.UPSTASH_REDIS_REST_TOKEN;
 });
 
 function from(ip: string, body: unknown = {}) {
@@ -90,4 +92,13 @@ test("a photo over the limit gets a clear message and never reaches Claude; bad 
   assert.equal(res.status, 429);
   assert.match((await res.json()).error, /today's limit of 20 photos/);
   assert.equal(calls, DAILY_LIMIT_PER_PERSON);
+});
+
+test("finds a store connected from Upstash's side, which uses other setting names", async () => {
+  fakeStore();
+  process.env.UPSTASH_REDIS_REST_URL = process.env.KV_REST_API_URL;
+  process.env.UPSTASH_REDIS_REST_TOKEN = process.env.KV_REST_API_TOKEN;
+  delete process.env.KV_REST_API_URL;
+  delete process.env.KV_REST_API_TOKEN;
+  assert.equal(await limitStatus(), "shared");
 });
