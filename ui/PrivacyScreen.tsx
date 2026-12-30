@@ -21,9 +21,9 @@ export function PrivacyScreen({ title = "Before you begin", yes, onYes, no, onNo
           {title}
         </Text>
         <Text style={styles.disclosure}>
-          QuranLens sends your photos to Claude, an AI service, to find verses that fit what you see. Your photos are not
-          used to train AI.
+          QuranLens sends your photos to Claude, an AI service, to find verses that fit what you see.
         </Text>
+        <Text style={styles.disclosure}>Your photos are not used to train AI.</Text>
         <Spacer h={28} />
         <Button label={yes} onPress={onYes} />
         <Spacer h={8} />
