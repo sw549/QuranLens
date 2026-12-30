@@ -2,7 +2,7 @@ appId: com.sw549.quranlens
 ---
 - launchApp:
     clearState: true
-    permissions: { all: deny }
+    permissions: { all: unset }
 - extendedWaitUntil: { visible: "Take a photo", timeout: 60000 }
 - takeScreenshot: 1-start
 - tapOn: "Take a photo"
@@ -15,4 +15,6 @@ appId: com.sw549.quranlens
 - tapOn: "Close"
 - tapOn: "I agree"
 - waitForAnimationToEnd: { timeout: 5000 }
+- tapOn: { text: "Allow|OK", optional: true }
+- extendedWaitUntil: { visible: "Point at anything, then tap Go", timeout: 15000 }
 - takeScreenshot: 4-after-agree

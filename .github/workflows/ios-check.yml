@@ -35,6 +35,7 @@ jobs:
       - name: Open it and take pictures
         env: { MAESTRO_CLI_NO_ANALYTICS: "1", MAESTRO_DRIVER_STARTUP_TIMEOUT: "240000" }
         run: |
+          set -o pipefail
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           export PATH="$PATH:$HOME/.maestro/bin"
           DEV=$(xcrun simctl list devices available | grep -E "iPhone 1[67]" | head -1)
@@ -44,6 +45,8 @@ jobs:
           xcrun simctl install "$ID" build/Build/Products/Release-iphonesimulator/QuranLens.app
           mkdir -p shots && cd shots
           maestro --device "$ID" test ../.maestro/open.yml 2>&1 | tee flow.log || FAILED=1
+          maestro --device "$ID" hierarchy 2>/dev/null | grep -oE '"(text|accessibilityText)" *: *"[^"]+"' | sort -u | head -40 | tr '\n' ' ' > screen.txt || true
+          xcrun simctl spawn "$ID" launchctl list | grep -c quranlens > running.txt || true
           xcrun simctl io "$ID" screenshot last.png
           find ../build/Build/Products/Release-iphonesimulator/QuranLens.app -maxdepth 1 -name PrivacyInfo.xcprivacy >> flow.log
           exit ${FAILED:-0}
@@ -52,6 +55,7 @@ jobs:
         run: |
           mkdir -p shots; (xcodebuild -version; tail -60 build.log) > shots/summary.txt 2>&1 || true
           grep -E "error:" build.log | sort -u | head -5 | sed 's/^/::error::/' || true
+          echo "::notice::app running: $(cat shots/running.txt) on screen: $(cat shots/screen.txt)"
           [ -f shots/flow.log ] && tail -25 shots/flow.log | sed 's/^/::notice::/' || true
       - uses: actions/upload-artifact@v4
         if: always()
