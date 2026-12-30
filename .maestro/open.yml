@@ -9,10 +9,11 @@ appId: com.sw549.quranlens
 - extendedWaitUntil: { visible: "Before you begin", timeout: 15000 }
 - takeScreenshot: 2-consent
 - tapOn: "Privacy policy"
-- extendedWaitUntil: { visible: "Close", timeout: 15000 }
+- extendedWaitUntil: { visible: "QuranLens privacy policy", timeout: 20000 } # opens in Safari
 - waitForAnimationToEnd: { timeout: 8000 }
 - takeScreenshot: 3-policy
-- tapOn: "Close"
+- launchApp: { stopApp: false }
+- extendedWaitUntil: { visible: "I agree", timeout: 15000 }
 - tapOn: "I agree"
 - waitForAnimationToEnd: { timeout: 5000 }
 - tapOn: { text: "Allow|OK", optional: true }
