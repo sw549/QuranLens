@@ -50,6 +50,12 @@ jobs:
           xcrun simctl io "$ID" screenshot last.png
           find ../build/Build/Products/Release-iphonesimulator/QuranLens.app -maxdepth 1 -name PrivacyInfo.xcprivacy >> flow.log
           exit ${FAILED:-0}
+      - name: Pack it the way the App Store needs it, without signing
+        run: |
+          xcodebuild archive -workspace ios/QuranLens.xcworkspace -scheme QuranLens -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/QuranLens.xcarchive CODE_SIGNING_ALLOWED=NO > archive.log 2>&1 || { grep "error:" archive.log | sort -u | head -5 | sed 's/^/::error::/'; exit 1; }
+          A=build/QuranLens.xcarchive/Products/Applications/QuranLens.app
+          echo "::notice::packed $(du -sh $A | cut -f1), sdk $(plutil -extract DTSDKName raw $A/Info.plist), privacy file $(ls $A | grep -c PrivacyInfo), id $(plutil -extract CFBundleIdentifier raw $A/Info.plist)"
       - name: Summary
         if: always()
         run: |
