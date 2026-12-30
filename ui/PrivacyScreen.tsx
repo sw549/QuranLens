@@ -23,6 +23,7 @@ export function PrivacyScreen({ yes, onYes, no, onNo }: Props) {
         <Text style={styles.disclosure}>
           To find verses, QuranLens sends your photos to Claude, an AI service made by Anthropic.
         </Text>
+        <Text style={styles.disclosure}>Your photos are not used to train AI.</Text>
         <Spacer h={28} />
         <Button label={yes} onPress={onYes} />
         <Spacer h={8} />

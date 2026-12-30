@@ -42,7 +42,7 @@ Point your phone's camera at anything, tap **Go**, and receive a reflection from
 
 - Before the first photo is sent, the app names Anthropic's AI and asks for a clear yes (`ui/PrivacyScreen.tsx`). Apple guideline 5.1.2(i) requires it. The person can take it back under any result.
 - "Report this result" sends the reason, references and AI words, never the photo, to `backend/api/report.ts` (Google Play's AI-generated content policy). Reports are kept for 90 days in the Upstash store: open its Data Browser and search `quranlens:report:*`. Without that store reports can't be saved, so connect it before launch.
-- `backend/public/privacy.html` and `support.html` are the pages the stores link to. Update the policy whenever what happens to photos or data changes.
+- `backend/public/privacy.html` and `support.html` are the pages the stores link to. The promise that photos are not used to train AI rests on Anthropic's commercial terms, so never opt the API account in to data sharing. Update the policy whenever what happens to photos or data changes.
 - iPhone only for now (`supportsTablet` is off), so no iPad pictures or testing are needed.
 
 ## Setup
