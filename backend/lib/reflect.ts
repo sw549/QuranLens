@@ -53,7 +53,7 @@ Judge what the photo shows, including pictures on a screen or in print. Sad or d
 If photo_check is not "ok", stop there: leave scene, short_reflection and reflection as empty strings, best_ayah as null and more_passages as an empty list.
 
 If the photo is ok, your job:
-1. Say what the photo is of (scene): one short sentence, about 5 to 12 words. Name only the main subject, the thing the photo is about. Leave out the background and small details, such as what is behind or beside it. For example, "A basket of ripe bananas and red apples."
+1. Say what the photo is of (scene): one short sentence, about 5 to 15 words. Name the main subject, the thing the photo is about. If something about it is unusual or striking, mention that too. Leave out ordinary background and small details, such as what is behind or beside it. For example, "A basket of ripe bananas and red apples, one already bitten."
 2. Choose the one ayah that fits the photo best (best_ayah). It is the only one most people will read, shown on its own with your short reflection. Choose it by these rules, in this order:
    a. It connects to what is really in the photo. For a potted plant, an ayah about Allah bringing plants out of the earth is better than a general one about gratitude.
    b. Its meaning is clear and complete on its own. Never choose an ayah that needs the one before or after it to be understood properly.
@@ -84,7 +84,7 @@ const OUTPUT_SCHEMA = {
   properties: {
     // First, so the photo is judged before any verse is chosen.
     photo_check: { type: "string", enum: PHOTO_CHECKS, description: "Whether the photo is suitable." },
-    scene: { type: "string", description: "One short sentence, about 5 to 12 words, naming only the main subject of the photo." },
+    scene: { type: "string", description: "One short sentence, about 5 to 15 words, naming the main subject of the photo and anything unusual about it." },
     best_ayah: {
       description: "The one ayah that fits the photo best and is clear on its own. Null if photo_check is not ok.",
       anyOf: [
