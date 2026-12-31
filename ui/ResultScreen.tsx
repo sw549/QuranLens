@@ -7,7 +7,7 @@ import { Button, RoundButton } from "./controls";
 import { PolicyModal } from "./PolicyModal";
 import { ResultLinks } from "./ResultLinks";
 import { StarBand } from "./StarryGround";
-import { COLORS, DEFAULT_TEXT_SIZE, FONTS, TEXT_SIZES } from "./theme";
+import { COLORS, FONTS, type TextSize, textSizes } from "./theme";
 
 const SIZE_KEY = "textSize";
 /** Empty space under the last line, where the star pattern closes the page. */
@@ -28,11 +28,11 @@ type Props = { photoUri: string; photoAspect: number; data: Reflection; onNewPho
 export function ResultScreen({ photoUri, photoAspect, data, onNewPhoto, onStopSending }: Props) {
   const insets = useSafeAreaInsets();
   const { width, fontScale } = useWindowDimensions();
-  const [sizeIndex, setSizeIndex] = useTextSize();
+  const { sizes, sizeIndex, setSizeIndex } = useTextSize();
   const [sizing, setSizing] = useState(false);
   const [deeper, setDeeper] = useState(false);
   const [privacy, setPrivacy] = useState(false);
-  const size = TEXT_SIZES[sizeIndex];
+  const size = sizes[sizeIndex];
   const prose = [styles.prose, { fontSize: size.english, lineHeight: size.english * 1.45 }];
   // The server puts the one ayah that fits the photo best first.
   const [best, ...others] = data.passages;
@@ -134,7 +134,7 @@ export function ResultScreen({ photoUri, photoAspect, data, onNewPhoto, onStopSe
               tone="paper"
               text="A+"
               label="Larger text"
-              disabled={sizeIndex === TEXT_SIZES.length - 1}
+              disabled={sizeIndex === sizes.length - 1}
               onPress={() => setSizeIndex(sizeIndex + 1)}
             />
           </View>
@@ -154,7 +154,7 @@ export function ResultScreen({ photoUri, photoAspect, data, onNewPhoto, onStopSe
   );
 }
 
-type PassageProps = { passage: Passage; size: (typeof TEXT_SIZES)[number]; onHeadHeight?: (height: number) => void };
+type PassageProps = { passage: Passage; size: TextSize; onHeadHeight?: (height: number) => void };
 
 function PassageView({ passage: p, size, onHeadHeight }: PassageProps) {
   return (
@@ -208,20 +208,21 @@ function verseText(p: Passage) {
 }
 
 function useTextSize() {
-  const [index, setIndex] = useState(DEFAULT_TEXT_SIZE);
+  const [{ sizes, start }] = useState(textSizes);
+  const [sizeIndex, setIndex] = useState(start);
   useEffect(() => {
     AsyncStorage.getItem(SIZE_KEY)
       .then((saved) => {
         const n = saved === null ? NaN : Number(saved);
-        if (TEXT_SIZES[n]) setIndex(n);
+        if (sizes[n]) setIndex(n);
       })
       .catch(() => {});
   }, []);
-  const save = (n: number) => {
+  const setSizeIndex = (n: number) => {
     setIndex(n);
     AsyncStorage.setItem(SIZE_KEY, String(n)).catch(() => {});
   };
-  return [index, save] as const;
+  return { sizes, sizeIndex, setSizeIndex };
 }
 
 const styles = StyleSheet.create({
