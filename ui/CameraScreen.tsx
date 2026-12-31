@@ -54,6 +54,8 @@ export function CameraScreen({ onPhoto, onError }: Props) {
           style={StyleSheet.absoluteFill}
           facing="back"
           enableTorch={light}
+          // The app stays upright, so an iPhone held sideways needs this to save the photo the right way up. Android does it already.
+          responsiveOrientationWhenOrientationLocked
           onCameraReady={() => setReady(true)}
           onMountError={() => onError("The camera couldn't start.")}
         />

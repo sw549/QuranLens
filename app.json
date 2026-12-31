@@ -65,6 +65,7 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
+      "./plugins/with-upright-tablets",
       [
         "expo-camera",
         {
