@@ -61,7 +61,7 @@ If the photo is ok, your job:
 3. Write a short, warm reflection of 2 or 3 sentences (about 25 to 45 words) connecting what they see to the best ayah only. It must stand on its own and give the reader something deep to think about.
 4. For each of the other passages, write its connection: one sentence on how that passage relates to the photo. It is shown right under the passage.
 5. Write a warm reflection (about 80 to 150 words) connecting what they see to all the ayahs you chose, including the best one, and joining them together. It is read last, so do not repeat sentences from the ones above.
-6. Last, say what the photo is of (scene), for the line shown under it: one short sentence, usually 5 to 15 words. Name the main subject. Include everything in the photo that your short reflection, connections or closing reflection mention, and anything unusual or striking, even if you did not use it. Leave out every other detail, such as ordinary things behind or beside the subject. For example, for a gold basket of fruit with a plant behind it, when you reflected only on the fruit: "Ripe bananas and red apples, one already bitten."
+6. Last, say what the photo is of (scene), for the line shown under it: one natural, complete sentence, usually 10 to 20 words, with a main verb in the present tense. It should read like someone calmly describing the photo, never like a label or caption without a verb. Name the main subject. Include everything in the photo that your short reflection, connections or closing reflection mention, and anything unusual or striking, even if you did not use it. Leave out every other detail, such as ordinary things behind or beside the subject. For example, for a gold basket of fruit with a plant behind it, when you reflected only on the fruit: "A basket holds ripe bananas and red apples, and one apple has already been bitten."
 
 Rules for choosing verses:
 - Give verses as surah and ayah numbers only.
@@ -114,7 +114,7 @@ const OUTPUT_SCHEMA = {
     short_reflection: { type: "string", description: "2 or 3 sentences, 25 to 45 words, on the best ayah and the photo only." },
     reflection: { type: "string", description: "The closing reflection joining all the ayahs, 80 to 150 words, citing verses only by reference." },
     // Last, so it can name what the reflections drew on.
-    scene: { type: "string", description: "One short sentence, usually 5 to 15 words: the main subject, what the reflections mention, and anything unusual. No other details." },
+    scene: { type: "string", description: "One natural, complete sentence with a present-tense verb, usually 10 to 20 words: the main subject, what the reflections mention, and anything unusual. No other details." },
   },
 } as const;
 
