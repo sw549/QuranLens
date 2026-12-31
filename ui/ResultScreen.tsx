@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Image, ScrollView, Share, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -15,9 +15,11 @@ const PAGE_END = 96;
 /** The same side margin as the blue verse cards, so their edges line up. */
 const PHOTO_MARGIN = 8;
 /** The photo never gets shorter than this share of the screen, even if that pushes the verse down. */
-const MIN_PHOTO_SHARE = 1 / 3;
+const MIN_PHOTO_SHARE = 1 / 5;
 const PASSAGE_PADDING = 16;
 const VERSE_GAP = 10;
+/** A little space between the first line of the verse and the buttons, so it never looks cut off. */
+const BELOW_FIRST_LINE = 6;
 const ARABIC_LINE = 1.95;
 
 /** photoAspect is the photo's width divided by its height. */
@@ -39,8 +41,15 @@ export function ResultScreen({ photoUri, photoAspect, data, onNewPhoto, onStopSe
   const [pageHeight, setPageHeight] = useState(0);
   const [sceneHeight, setSceneHeight] = useState(0);
   const [headHeight, setHeadHeight] = useState(0);
+  // The text size buttons make the page shorter, so the photo shrinks to keep the verse in view. That only happens at
+  // the top of the page: further down, it would move the words while they are being read.
+  const atTop = useRef(true);
+  const latestHeight = useRef(0);
+  const fitPhoto = () => {
+    if (atTop.current) setPageHeight(latestHeight.current);
+  };
   const measured = pageHeight > 0 && sceneHeight > 0 && headHeight > 0;
-  const verseStart = PASSAGE_PADDING + headHeight + VERSE_GAP + size.arabic * ARABIC_LINE * fontScale;
+  const verseStart = PASSAGE_PADDING + headHeight + VERSE_GAP + size.arabic * ARABIC_LINE * fontScale + BELOW_FIRST_LINE;
   const roomForPhoto = pageHeight - PHOTO_MARGIN - sceneHeight - verseStart;
   const photoHeight = Math.max(roomForPhoto, pageHeight * MIN_PHOTO_SHARE);
   const photoWidth = Math.min(width - 2 * PHOTO_MARGIN, photoHeight * photoAspect);
@@ -52,8 +61,15 @@ export function ResultScreen({ photoUri, photoAspect, data, onNewPhoto, onStopSe
       <ScrollView
         style={{ opacity: measured ? 1 : 0 }}
         contentContainerStyle={styles.page}
-        // Opening the text size buttons makes the page shorter for a moment. The photo shouldn't jump for that.
-        onLayout={(e) => !sizing && setPageHeight(e.nativeEvent.layout.height)}
+        onLayout={(e) => {
+          latestHeight.current = e.nativeEvent.layout.height;
+          fitPhoto();
+        }}
+        scrollEventThrottle={16}
+        onScroll={(e) => {
+          atTop.current = e.nativeEvent.contentOffset.y <= 0;
+          fitPhoto();
+        }}
       >
         <Image source={{ uri: photoUri }} style={[styles.photo, { width: photoWidth, height: photoWidth / photoAspect }]} accessibilityLabel="Your photo" />
         <Text
