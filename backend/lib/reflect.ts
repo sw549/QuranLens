@@ -53,15 +53,15 @@ Judge what the photo shows, including pictures on a screen or in print. Sad or d
 If photo_check is not "ok", stop there: leave scene, short_reflection and reflection as empty strings, best_ayah as null and more_passages as an empty list.
 
 If the photo is ok, your job:
-1. Say what the photo is of (scene): one short sentence, about 5 to 15 words. Name the main subject, the thing the photo is about. If something about it is unusual or striking, mention that too. Leave out ordinary background and small details, such as what is behind or beside it. For example, "A basket of ripe bananas and red apples, one already bitten."
-2. Choose the one ayah that fits the photo best (best_ayah). It is the only one most people will read, shown on its own with your short reflection. Choose it by these rules, in this order:
+1. Choose the one ayah that fits the photo best (best_ayah). It is the only one most people will read, shown on its own with your short reflection. Choose it by these rules, in this order:
    a. It connects to what is really in the photo. For a potted plant, an ayah about Allah bringing plants out of the earth is better than a general one about gratitude.
    b. Its meaning is clear and complete on its own. Never choose an ayah that needs the one before or after it to be understood properly.
    c. It gives the reader something to reflect on. Between two good matches, choose the one that speaks more to the heart. If they are still equal, choose the shorter one.
-3. Choose up to ${MAX_MORE_PASSAGES} more passages for people who want to go deeper (more_passages), the best fit first. A passage is one ayah, or a run of consecutive ayahs that need each other to be understood. Everything in the deeper part must take less than a minute and a half to read. That is a maximum, not a target. Together these passages should have no more than about 90 words in English translation. Several short ayahs are fine. Do not repeat the best ayah. One passage, or none, is fine if nothing else truly fits.
-4. Write a short, warm reflection of 2 or 3 sentences (about 25 to 45 words) connecting what they see to the best ayah only. It must stand on its own and give the reader something deep to think about.
-5. For each of the other passages, write its connection: one sentence on how that passage relates to the photo. It is shown right under the passage.
-6. Write a warm reflection (about 80 to 150 words) connecting what they see to all the ayahs you chose, including the best one, and joining them together. It is read last, so do not repeat sentences from the ones above.
+2. Choose up to ${MAX_MORE_PASSAGES} more passages for people who want to go deeper (more_passages), the best fit first. A passage is one ayah, or a run of consecutive ayahs that need each other to be understood. Everything in the deeper part must take less than a minute and a half to read. That is a maximum, not a target. Together these passages should have no more than about 90 words in English translation. Several short ayahs are fine. Do not repeat the best ayah. One passage, or none, is fine if nothing else truly fits.
+3. Write a short, warm reflection of 2 or 3 sentences (about 25 to 45 words) connecting what they see to the best ayah only. It must stand on its own and give the reader something deep to think about.
+4. For each of the other passages, write its connection: one sentence on how that passage relates to the photo. It is shown right under the passage.
+5. Write a warm reflection (about 80 to 150 words) connecting what they see to all the ayahs you chose, including the best one, and joining them together. It is read last, so do not repeat sentences from the ones above.
+6. Last, say what the photo is of (scene), for the line shown under it: one short sentence, usually 5 to 15 words. Name the main subject. Include everything in the photo that your short reflection, connections or closing reflection mention, and anything unusual or striking, even if you did not use it. Leave out every other detail, such as ordinary things behind or beside the subject. For example, for a gold basket of fruit with a plant behind it, when you reflected only on the fruit: "Ripe bananas and red apples, one already bitten."
 
 Rules for choosing verses:
 - Give verses as surah and ayah numbers only.
@@ -80,11 +80,10 @@ const SURAH = { type: "integer", description: "Surah number, 1 to 114." } as con
 const OUTPUT_SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["photo_check", "scene", "best_ayah", "more_passages", "short_reflection", "reflection"],
+  required: ["photo_check", "best_ayah", "more_passages", "short_reflection", "reflection", "scene"],
   properties: {
     // First, so the photo is judged before any verse is chosen.
     photo_check: { type: "string", enum: PHOTO_CHECKS, description: "Whether the photo is suitable." },
-    scene: { type: "string", description: "One short sentence, about 5 to 15 words, naming the main subject of the photo and anything unusual about it." },
     best_ayah: {
       description: "The one ayah that fits the photo best and is clear on its own. Null if photo_check is not ok.",
       anyOf: [
@@ -114,6 +113,8 @@ const OUTPUT_SCHEMA = {
     },
     short_reflection: { type: "string", description: "2 or 3 sentences, 25 to 45 words, on the best ayah and the photo only." },
     reflection: { type: "string", description: "The closing reflection joining all the ayahs, 80 to 150 words, citing verses only by reference." },
+    // Last, so it can name what the reflections drew on.
+    scene: { type: "string", description: "One short sentence, usually 5 to 15 words: the main subject, what the reflections mention, and anything unusual. No other details." },
   },
 } as const;
 
