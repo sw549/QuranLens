@@ -13,6 +13,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { PhotoDeclinedError, requestReflection } from "./api";
+import { forgetAyahs, recentAyahs, rememberAyah } from "./recentAyahs";
 import type { Reflection } from "./types";
 import { CameraScreen } from "./ui/CameraScreen";
 import { PrivacyScreen } from "./ui/PrivacyScreen";
@@ -61,11 +62,12 @@ export default function App() {
     openCamera();
   }
 
-  /** Takes back the yes, so the next photo asks again. */
+  /** Takes back the yes, so the next photo asks again, and clears the ayahs that went with photos. */
   function stopSending() {
     setAgreed(false);
     setStarted(false);
     AsyncStorage.removeItem(AGREED_KEY).catch(() => {});
+    forgetAyahs();
   }
 
   async function openCamera() {
@@ -130,8 +132,10 @@ function Main({ onStopSending }: { onStopSending: () => void }) {
       if (controller.signal.aborted) return;
       if (!small.base64) throw new Error("Couldn't process the photo.");
 
-      const data = await requestReflection(small.base64, controller.signal);
-      if (!controller.signal.aborted) setState({ kind: "result", photoUri, photoAspect: small.width / small.height, data });
+      const data = await requestReflection(small.base64, await recentAyahs(), controller.signal);
+      if (controller.signal.aborted) return;
+      rememberAyah(data.passages[0].reference);
+      setState({ kind: "result", photoUri, photoAspect: small.width / small.height, data });
     } catch (e) {
       if (controller.signal.aborted) return;
       if (e instanceof PhotoDeclinedError) return setState({ kind: "declined", message: e.message });
