@@ -1,12 +1,13 @@
 import { Dimensions, Platform, StyleSheet } from "react-native";
 
 // Colours come from illuminated Quran manuscripts: lapis pages, gold leaf, small vermilion touches.
-// Quran text always sits on lapis. Anything written by the AI sits on white paper.
+// Quran text always sits on lapis. Anything written by the AI sits on white paper. The zikr, which is neither, sits on pale gold.
 export const COLORS = {
   lapis: "#14286B",
   lapisDeep: "#0E1C4F",
   lapisLight: "#3352B5",
   gold: "#F0BE4B",
+  goldPale: "#FDF5DF",
   vermilion: "#E0533A",
   paper: "#FFFFFF",
   ink: "#121A38",

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Image, ScrollView, Share, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import type { Passage, Reflection } from "../types";
+import type { Passage, Reflection, Zikr } from "../types";
 import { Button, RoundButton } from "./controls";
 import { PolicyModal } from "./PolicyModal";
 import { ResultLinks } from "./ResultLinks";
@@ -108,11 +108,13 @@ export function ResultScreen({ photoUri, photoAspect, data, onNewPhoto, onStopSe
             <Text selectable style={[prose, styles.long]}>
               {data.reflection}
             </Text>
+            {data.zikr && <ZikrView zikr={data.zikr} size={size} />}
           </View>
         )}
         <Text style={styles.footnote}>
-          The verses on blue are exact Quran text: Uthmani script with the Saheeh International translation. The words on
-          white are written by AI. They are a reflection, not a religious ruling.
+          The verses on blue are exact Quran text: Uthmani script with the Saheeh International translation.
+          {deeper && data.zikr && " The zikr on gold is a known remembrance, not written by AI."} The words on white are
+          written by AI. They are a reflection, not a religious ruling.
         </Text>
         <ResultLinks data={data} onPrivacy={() => setPrivacy(true)} />
         <PolicyModal visible={privacy} onClose={() => setPrivacy(false)} onStopSending={onStopSending} />
@@ -184,6 +186,23 @@ function PassageView({ passage: p, size, onHeadHeight }: PassageProps) {
   );
 }
 
+function ZikrView({ zikr, size }: { zikr: Zikr; size: TextSize }) {
+  return (
+    <View style={styles.zikr}>
+      <Text style={styles.zikrLabel} accessibilityRole="header">
+        A zikr to take with you
+      </Text>
+      <Text selectable style={[styles.zikrArabic, { fontSize: size.arabic + 4, lineHeight: (size.arabic + 4) * ARABIC_LINE }]}>
+        {zikr.arabic}
+      </Text>
+      <Text selectable style={[styles.zikrEnglish, { fontSize: size.english, lineHeight: size.english * 1.4 }]}>
+        {zikr.english}
+      </Text>
+      <Text style={styles.zikrSource}>{zikr.source}</Text>
+    </View>
+  );
+}
+
 /** The traditional end-of-ayah roundel. The font draws the digits inside it. */
 function ayahMark(n: number) {
   return "\u06DD" + String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
@@ -192,11 +211,12 @@ function ayahMark(n: number) {
 const BY_AI = "(written by AI in the QuranLens app)";
 
 /** Shares what is showing, in the same order. Every reflection is labelled, so nobody takes the AI's words for Quran text. */
-function shareResult({ passages: [best, ...others], shortReflection, reflection }: Reflection, deeper: boolean) {
+function shareResult({ passages: [best, ...others], shortReflection, reflection, zikr }: Reflection, deeper: boolean) {
   const parts = [verseText(best), `Reflection ${BY_AI}\n\n${shortReflection}`];
   if (deeper) {
     for (const p of others) parts.push(verseText(p), `Reflection ${BY_AI}\n\n${p.connection}`);
     parts.push(`Deeper reflection ${BY_AI}\n\n${reflection}`);
+    if (zikr) parts.push(`Zikr\n\n${zikr.arabic}\n\n${zikr.english}\n\n${zikr.source}`);
   }
   Share.share({ message: parts.join("\n\n\n") }).catch(() => {});
 }
@@ -252,6 +272,11 @@ const styles = StyleSheet.create({
   connection: { paddingTop: 14, paddingBottom: 26 },
   more: { paddingHorizontal: 22, paddingTop: 16, paddingBottom: 26 },
   heading: { fontFamily: FONTS.serifMedium, color: COLORS.ink, paddingHorizontal: 22, marginBottom: 10 },
+  zikr: { backgroundColor: COLORS.goldPale, borderWidth: 1.5, borderColor: COLORS.gold, borderRadius: 24, marginHorizontal: 8, marginBottom: 26, paddingHorizontal: 18, paddingVertical: 16 },
+  zikrLabel: { fontFamily: FONTS.sansBold, fontSize: 18, lineHeight: 24, color: COLORS.lapis, textAlign: "center" },
+  zikrArabic: { fontFamily: FONTS.arabic, color: COLORS.lapis, textAlign: "center", writingDirection: "rtl" },
+  zikrEnglish: { fontFamily: FONTS.serif, color: COLORS.ink, textAlign: "center", marginTop: 4 },
+  zikrSource: { fontFamily: FONTS.sans, fontSize: 15, lineHeight: 21, color: COLORS.inkSoft, textAlign: "center", marginTop: 8 },
   footnote: { fontFamily: FONTS.sans, fontSize: 15, lineHeight: 21, color: COLORS.inkSoft, paddingHorizontal: 22 },
   bar: { backgroundColor: COLORS.paper, borderTopWidth: 1, borderTopColor: COLORS.line, paddingTop: 12, paddingHorizontal: 16 },
   barRow: { flexDirection: "row", alignItems: "center", gap: 12 },
