@@ -10,8 +10,8 @@ export type Passage = {
   verses: { ayah: number; arabic: string; english: string }[];
 };
 
-/** A short remembrance from the server's fixed list. Never written by the AI. */
-export type Zikr = { arabic: string; english: string; source: string };
+/** A short remembrance. Only the sentence leading into it is written by the AI; the rest comes from the server's fixed list. */
+export type Zikr = { leadIn: string; arabic: string; english: string; source: string };
 
 export type Reflection = {
   scene: string;
