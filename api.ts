@@ -4,7 +4,7 @@ import type { Reflection, ReportReason } from "./types";
 /** The server judged the photo unsuitable, so trying the same one again won't help. */
 export class PhotoDeclinedError extends Error {}
 
-export async function requestReflection(imageBase64: string, signal?: AbortSignal): Promise<Reflection> {
+export async function requestReflection(imageBase64: string, recentAyahs: string[], signal?: AbortSignal): Promise<Reflection> {
   if (API_URL.includes("YOUR-VERCEL-PROJECT")) {
     throw new Error("The app isn't connected to its server yet. Add the server address in config.ts.");
   }
@@ -16,7 +16,7 @@ export async function requestReflection(imageBase64: string, signal?: AbortSigna
     const res = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ imageBase64, mediaType: "image/jpeg" }),
+      body: JSON.stringify({ imageBase64, mediaType: "image/jpeg", recentAyahs }),
       signal: controller.signal,
     });
     const body = await res.json().catch(() => null);
@@ -44,7 +44,13 @@ export async function sendReport(reason: ReportReason, data: Reflection): Promis
       body: JSON.stringify({
         reason,
         references: data.passages.map((p) => p.reference),
-        text: [data.scene, data.shortReflection, ...data.passages.map((p) => p.connection), data.reflection].join("\n\n"),
+        text: [
+          data.scene,
+          data.shortReflection,
+          ...data.passages.map((p) => p.connection),
+          data.reflection,
+          ...(data.zikr ? [data.zikr.leadIn, data.zikr.english] : []),
+        ].join("\n\n"),
       }),
       signal: controller.signal,
     });

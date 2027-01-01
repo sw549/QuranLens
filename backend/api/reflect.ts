@@ -1,16 +1,27 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { createReflection, PhotoDeclinedError, ReflectError, MODEL, type ImageInput } from "../lib/reflect.js";
-import { assertQuranLoaded } from "../lib/quran.js";
+import { assertQuranLoaded, lookupPassage } from "../lib/quran.js";
 import { countPhoto, limitStatus, DAILY_LIMIT_PER_PERSON } from "../lib/limit.js";
 
 // Roughly 3 MB of base64. The app sends a resized JPEG well under this.
 const MAX_BASE64_LENGTH = 4_000_000;
+/** The app remembers fewer than this. */
+const MAX_RECENT_AYAHS = 30;
 const MEDIA_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: { "content-type": "application/json; charset=utf-8" },
+  });
+}
+
+/** Keeps only real single-ayah references, so nothing else from a request can reach the model as text. */
+function readRecentAyahs(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, MAX_RECENT_AYAHS).filter((ref) => {
+    const parts = typeof ref === "string" && /^(\d{1,3}):(\d{1,3})$/.exec(ref);
+    return parts && lookupPassage(Number(parts[1]), Number(parts[2]), Number(parts[2]));
   });
 }
 
@@ -52,7 +63,7 @@ export async function handleReflect(request: Request, makeClient: () => Anthropi
     return json({ error: "The server's API key is not set up yet." }, 500);
   }
 
-  let body: { imageBase64?: unknown; mediaType?: unknown };
+  let body: { imageBase64?: unknown; mediaType?: unknown; recentAyahs?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -80,7 +91,11 @@ export async function handleReflect(request: Request, makeClient: () => Anthropi
   }
 
   try {
-    const result = await createReflection(makeClient(), { base64, mediaType: mediaType as ImageInput["mediaType"] });
+    const result = await createReflection(
+      makeClient(),
+      { base64, mediaType: mediaType as ImageInput["mediaType"] },
+      readRecentAyahs(body.recentAyahs),
+    );
     return json(result);
   } catch (err) {
     if (err instanceof PhotoDeclinedError) {
