@@ -44,7 +44,13 @@ export async function sendReport(reason: ReportReason, data: Reflection): Promis
       body: JSON.stringify({
         reason,
         references: data.passages.map((p) => p.reference),
-        text: [data.scene, data.shortReflection, ...data.passages.map((p) => p.connection), data.reflection].join("\n\n"),
+        text: [
+          data.scene,
+          data.shortReflection,
+          ...data.passages.map((p) => p.connection),
+          data.reflection,
+          ...(data.zikr ? [data.zikr.leadIn, data.zikr.english] : []),
+        ].join("\n\n"),
       }),
       signal: controller.signal,
     });
