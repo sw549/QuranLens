@@ -113,8 +113,7 @@ export function ResultScreen({ photoUri, photoAspect, data, onNewPhoto, onStopSe
         )}
         <Text style={styles.footnote}>
           The verses on blue are exact Quran text: Uthmani script with the Saheeh International translation. The words on
-          white are written by AI{deeper && data.zikr && ", except the zikr at the end"}. They are a reflection, not a
-          religious ruling.
+          white are written by AI{deeper && data.zikr && ", except the zikr at the end"}. This is a reflection, not a ruling.
         </Text>
         <ResultLinks data={data} onPrivacy={() => setPrivacy(true)} />
         <PolicyModal visible={privacy} onClose={() => setPrivacy(false)} onStopSending={onStopSending} />
